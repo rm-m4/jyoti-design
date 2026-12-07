@@ -28,7 +28,8 @@ GoldenPi design repo (bonds, bond IPOs, FDs; B2C web and app). Jyoti, the UI/UX 
 ## Working rules
 - Phone-view requests change only the mobile file. Desktop requests change only the desktop file.
 - Don't create or change anything in Figma unless asked.
-- Share HTML, not PNGs. To make a file to send, run `python3 tools/build.py <prototype>`. Don't run UI tests or take screenshots unless asked.
+- Share HTML, not PNGs. When Jyoti asks to share, send or hand off a design, run `python3 tools/build.py <prototype>` and send her the file from `dist/` as a download. She doesn't need to run anything herself.
+- Don't run UI tests or take screenshots unless asked.
 - Work through feedback as a batch. Summarise what changed in a few lines, not the code.
 - Visual micro-polish (exact px or hex nudges) is fine when asked, but don't add unrequested restyling.
 
