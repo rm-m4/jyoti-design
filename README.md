@@ -9,11 +9,23 @@ GoldenPi designs: the profile area (User details, Bank, Demat, Security, Bond no
 | `designs/goldenpi-sell-anytime.html` | **Latest Sell Anytime web flow.** Clickable prototype covering Explore, bond detail, portfolio, setup, sell summary, OTP, order placed and My Orders. Live preview: https://claude.ai/artifact/1Y9iFViNx94GSLWpCyjT5Q |
 | `designs/reports-documents-figma.html` | **Latest Reports & documents.** Desktop: accordion per report (time period chips, date range, Request report). Phone (<860px): list → bottom sheet with time-period dropdown, file type (Excel / PDF / Word), Download Now. |
 | `designs/goldenpi-profile.html` | Whole profile area in one file: User details (no security section), Bank, Demat (DDPI banner + external demat), Security, Reports, Bond nomination flow, Logout dialog. Add `?page=nomination&state=active` to see nominees pre-filled. |
+| `designs/bond-nomination.html` | **Standalone Bond nomination prototype** (Inter, `--bg #f7f5f2`, ink `#322811`). Being converted to Figma: https://www.figma.com/design/sADxB6t2526EarL3FVCZyx. Progress and next steps are in `notes/bond-nomination-figma.md`; renders are in `renders/bond-nomination/`. |
 | `designs/reports-documents.html` | Older Reports version: radio options + single Request report button. |
 | `designs/reports-mobile-playful.html` | Playful mobile exploration (coloured icon tiles). Not chosen. |
 
 ## Bond nomination flow (in `goldenpi-profile.html`)
 Empty state → Nominee details (up to 3, shares must total 100%, guardian fields appear for minors, Split equally) → Review (allocation bar) → E-sign (6-digit OTP, 10:00 timer, resend) → Success (submitted to CDSL) → Active list (edit, Add another nominee hidden at 3).
+
+## Bond nomination → Figma (`designs/bond-nomination.html`)
+- **Figma file:** "Bond Nomination – Flow", GPI - Design Team drafts, file `sADxB6t2526EarL3FVCZyx`.
+- **Foundations:** a `GoldenPi` variable collection for colour, radius and space, plus Inter text styles.
+- **Components:** Button, Input, Pill, Nav bar, both sidebars, Nominee card/form and the other pieces, with auto layout throughout.
+- **Done:** 8 desktop screens (empty, blank, errors, filled, review, OTP, success, list).
+- **Next:**
+  - Mobile screens (390), which need sign-off first.
+  - The e-sign document viewer.
+  - Swap the placeholder logo and avatar for the real `assets/` files.
+- **Full details:** `notes/bond-nomination-figma.md`.
 
 ## Sell Anytime flow (`goldenpi-sell-anytime.html`)
 Rebuilt from `references/source-html/sell-anytime/sell-anytime-web-flow-original.html` in the GoldenPi design system, with better UX.
