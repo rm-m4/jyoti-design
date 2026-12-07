@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports and documents</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f6f4f0;--ink:#2b2210;--ink2:#5a5140;--mute:#8a8273;--line:#efe9de;--gold:#e6b325;--gold-d:#9a7000}
+body{background:var(--bg);font-family:Inter,sans-serif;color:var(--ink);width:390px;min-height:844px;-webkit-font-smoothing:antialiased}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:10px;padding:18px 16px 0;color:var(--ink2);font:500 15px Inter}
+.back{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;border:1px solid var(--line)}
+.back svg{width:18px;height:18px;color:var(--ink)}
+
+.hero{position:relative;padding:22px 20px 8px}
+.hero h1{font:600 26px/32px Inter;letter-spacing:-.4px;max-width:220px}
+.hero p{font:400 14px/20px Inter;color:var(--ink2);margin-top:8px;max-width:210px}
+.stack{position:absolute;right:22px;top:14px;width:104px;height:100px}
+.sheet{position:absolute;width:62px;height:78px;border-radius:12px;border:1px solid rgba(43,34,16,.08);box-shadow:0 6px 14px rgba(60,45,10,.07)}
+.s1{background:#f1ecff;left:4px;top:14px;transform:rotate(-12deg)}
+.s2{background:#e3f4ea;left:38px;top:10px;transform:rotate(10deg)}
+.s3{background:#fff;left:20px;top:4px;transform:rotate(-2deg);padding:12px 10px}
+.s3 b{display:block;height:5px;border-radius:3px;background:#ede6d6;margin-bottom:6px}
+.s3 b:first-child{width:28px;background:var(--gold)}
+.s3 b:nth-child(3){width:70%}
+.seal{position:absolute;right:2px;bottom:6px;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f9e29c,#d4af37 45%,#a67c00);display:grid;place-items:center;box-shadow:0 3px 8px rgba(166,124,0,.35);transform:rotate(12deg)}
+.seal svg{width:15px;height:15px;color:#fff;stroke-width:2.4}
+
+.sec{padding:22px 16px 0}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 12px}
+.sh h2{font:600 13px Inter;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.fy{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 14px;border-radius:16px;background:#fff;border:1px solid var(--line);font:600 13px Inter;color:var(--ink)}
+.fy svg{width:14px;height:14px}
+
+.tiles{display:flex;flex-direction:column;gap:10px}
+.tile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px 14px 14px 14px;border:1px solid var(--line)}
+.ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px}
+.t-gold .ic{background:#fcf3d9;color:#a67c00}
+.t-green .ic{background:#e6f5ec;color:#0a7a3d}
+.t-violet .ic{background:#efebfd;color:#5b46c4}
+.tx{flex:1;min-width:0}
+.tx h3{font:600 15.5px/20px Inter}
+.tx p{font:400 13px/18px Inter;color:var(--mute);margin-top:2px}
+.go{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none}
+.go svg{width:16px;height:16px;color:var(--ink)}
+
+.docs{background:#fff;border-radius:22px;border:1px solid var(--line);padding:6px 14px}
+.doc{display:flex;align-items:center;gap:14px;padding:12px 0}
+.doc+.doc{border-top:1px dashed #e6dfd0}
+.file{position:relative;width:40px;height:48px;flex:none}
+.file .pg{position:absolute;inset:0;background:#faf7f1;border:1px solid #e9e1cf;border-radius:8px 14px 8px 8px}
+.file .fold{position:absolute;right:0;top:0;width:14px;height:14px;background:#efe6d2;border-radius:0 12px 0 6px}
+.file .tag{position:absolute;left:-5px;bottom:7px;font:700 8.5px Inter;letter-spacing:.4px;color:#fff;background:#c4473b;padding:2px 5px;border-radius:5px}
+.doc .tx h3{font:600 15px/20px Inter}
+.dl{width:38px;height:38px;border-radius:12px;border:1px solid #f0dfa8;background:#fffaf0;display:grid;place-items:center;flex:none}
+.dl svg{width:17px;height:17px;color:var(--gold-d);stroke-width:2}
+
+.mail{margin:20px 16px 28px;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:#fff7e3;border:1px dashed #ead18a}
+.mail .env{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;transform:rotate(-8deg);box-shadow:0 2px 6px rgba(166,124,0,.15)}
+.mail .env svg{width:17px;height:17px;color:var(--gold-d)}
+.mail p{font:400 13px/18px Inter;color:var(--ink2)}
+.mail b{font-weight:600;color:var(--ink)}
+</style></head><body>
+
+<div class="top"><div class="back"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>Profile</div>
+
+<header class="hero">
+  <h1>Reports &amp; documents</h1>
+  <p>Your bond paperwork, filed neatly in one place.</p>
+  <div class="stack" aria-hidden="true">
+    <div class="sheet s1"></div><div class="sheet s2"></div>
+    <div class="sheet s3"><b></b><b></b><b></b><b></b></div>
+    <div class="seal"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="sh"><h2>Investment reports</h2><span class="fy">FY 2026–27 <svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+  <div class="tiles">
+    <div class="tile t-gold">
+      <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/></svg></div>
+      <div class="tx"><h3>Portfolio holdings</h3><p>Everything you own today</p></div>
+      <div class="go"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+    <div class="tile t-green">
+      <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 15c2.5 0 2.5-6 5-6s2.5 6 5 6 2.5-6 5-6 2.5 3 3 3"/><path d="M3 20h18"/></svg></div>
+      <div class="tx"><h3>Cashflow statement</h3><p>Coupons and repayments ahead</p></div>
+      <div class="go"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+    <div class="tile t-violet">
+      <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg></div>
+      <div class="tx"><h3>Transaction summary</h3><p>Every buy and sell, in order</p></div>
+      <div class="go"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sh"><h2>Important documents</h2></div>
+  <div class="docs">
+    <div class="doc">
+      <div class="file"><div class="pg"></div><div class="fold"></div><span class="tag">PDF</span></div>
+      <div class="tx"><h3>KYC application form</h3><p>Signed copy</p></div>
+      <div class="dl"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></div>
+    </div>
+    <div class="doc">
+      <div class="file"><div class="pg"></div><div class="fold"></div><span class="tag">PDF</span></div>
+      <div class="tx"><h3>AGTS report</h3><p>FY 2025–26</p></div>
+      <div class="dl"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<div class="mail">
+  <div class="env"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></div>
+  <p>Reports land in your inbox at <b>ro•••••@gmail.com</b></p>
+</div>
+
+</body></html>

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoldenPi Profile</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f6f4f0;--ink:#2b2210;--ink2:#5a5140;--mute:#8a8273;--line:#efe9de;--line2:#e6dfd0;--gold:#c9a13a;--gold-d:#8f6a12;
+--grad:linear-gradient(100deg,#f6e7b5 0%,#e4b83f 50%,#b68c2e 100%);--green:#0a7a3d;--red:#b3261e;--f:Satoshi,Inter,system-ui,sans-serif}
+body{background:var(--bg);font-family:var(--f);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+/* nav */
+.nav{height:68px;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1200px)/2))}
+.logo{display:flex;align-items:center;gap:12px;color:#fff;font:500 22px var(--f)}
+.logo i{width:20px;height:20px;border:3px solid #ec9b26;transform:rotate(45deg);border-radius:3px;margin:0 3px}
+.links{display:flex;gap:28px;margin-left:40px}.links a{color:#b9b6ae;font-size:15px}
+.nl{display:flex;align-items:center}.nr{display:flex;gap:10px;align-items:center}
+.search{width:340px;height:42px;border:1px solid #3a3a3a;border-radius:21px;display:flex;align-items:center;gap:10px;padding:0 16px;color:#a9a6a0;font-size:14px;margin-right:14px}
+.rb{height:40px;min-width:40px;border:1px solid #3a3a3a;border-radius:20px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;padding:0 14px}
+.avt{width:42px;height:42px;border-radius:50%;border:2px solid #b38600;background:#1a1407;color:#e6b325;display:grid;place-items:center;font-weight:700;font-size:14px}
+/* layout */
+.bc{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink2);padding:24px max(16px,calc((100% - 1200px)/2)) 0}
+.bc svg{width:12px;height:12px;color:var(--mute)}
+.wrap{display:flex;gap:30px;align-items:flex-start;padding:24px max(16px,calc((100% - 1200px)/2)) 60px}
+.side{width:340px;flex:none;background:#fff;border-radius:24px;padding:24px 20px}
+.selp{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:500;font-size:14px;color:var(--ink2);padding:0 4px}
+.me{display:flex;gap:14px;align-items:center;padding:16px 4px 20px;border-bottom:1px solid var(--line)}
+.av{width:56px;height:56px;border-radius:50%;border:1.5px solid #e6b325;background:#fdf8ea;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.nm{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.cid{font-size:14px;color:var(--ink2);margin-top:4px}
+.grp{padding:16px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;font-weight:500;font-size:15px;color:var(--ink2);width:100%;text-align:left}
+.item:hover{background:#faf8f4}.item.cur{background:#f3efe8;color:var(--ink);font-weight:700}
+.item .chev{display:none;margin-left:auto;width:16px;height:16px}
+.lo{margin-top:16px}
+.card{flex:1;min-width:0;background:#fff;border-radius:24px;padding:40px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.hd.nb{border:0;padding-bottom:0}
+h1{font-weight:700;font-size:24px;letter-spacing:-.2px}.sub{color:var(--ink2);font-size:15px;margin-top:6px}
+.back{display:none}
+.sec+.sec{border-top:1px solid var(--line);padding-top:28px;margin-top:28px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.sh h2{font-weight:700;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 20px}
+.k{font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:10px;min-height:20px}
+.v{font-weight:700;font-size:16px;margin-top:10px;display:flex;align-items:center;gap:8px}
+.ok{width:15px;height:15px;color:var(--green);stroke-width:2.2}
+.pen{width:18px;height:18px;display:inline-grid;place-items:center}.pen svg{width:17px;height:17px}
+.kyc{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2);font-weight:500}.kyc svg{width:14px;height:14px}
+.pill{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:15px;background:#e8f7ee;color:var(--green);font-weight:700;font-size:14px;white-space:nowrap}
+.pill.sm{height:24px;padding:0 10px;font-size:12.5px}.pill.n{background:#f3efe8;color:var(--ink2)}
+.sel{appearance:none;height:42px;border:1px solid var(--ink2);border-radius:21px;padding:0 40px 0 18px;font-weight:700;font-size:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%232b2210' stroke-width='1.8' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;margin-top:6px;min-width:190px}
+/* buttons (DS) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 32px;border-radius:26px;font-weight:700;font-size:16px;white-space:nowrap}
+.btn.p{background:var(--grad);box-shadow:0 6px 14px rgba(182,140,46,.28)}.btn.p:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btn.o{background:#fff;border:1px solid #d9b85a}
+.btn.t{color:var(--ink2)}
+.btn.sm{height:42px;padding:0 20px;font-size:14px}
+.lnk{color:var(--gold-d);font-weight:700;font-size:14px}
+/* option rows (DS) */
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{display:flex;justify-content:space-between;align-items:center;height:60px;padding:0 22px;border:1px solid var(--line);border-radius:20px;font-weight:500;font-size:16px;width:100%;text-align:left;background:#fff}
+.opt .rd{width:24px;height:24px;border-radius:50%;border:1.5px solid #6b6355;display:grid;place-items:center}
+.opt[aria-checked=true]{border-color:#d4b04f;background:#fdfbf6}
+.opt[aria-checked=true] .rd{border-color:var(--gold)}.opt[aria-checked=true] .rd::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.doc{display:flex;align-items:center;gap:12px;height:60px;padding:0 22px;border:1px solid var(--line);border-radius:20px;font-weight:500;font-size:16px;width:100%;text-align:left}
+.doc .dli{margin-left:auto;color:var(--gold-d)}
+.doc:hover{border-color:#d4b04f}
+.fyw{display:flex;align-items:center;gap:8px;font-weight:500;font-size:17px;position:relative}
+.fyw select{appearance:none;border:0;background:transparent;font-weight:500;font-size:17px;padding-right:22px;cursor:pointer}
+.fyw svg{position:absolute;right:0;width:14px;height:14px;pointer-events:none}
+.hr{border-top:1px solid var(--line);margin:28px 0}
+.note{font-size:13.5px;color:var(--mute);margin-top:16px}
+/* demat */
+.ddpi{display:flex;gap:18px;align-items:center;padding:22px 24px;border-radius:20px;border:1px solid #f0dfa8;background:linear-gradient(110deg,#fffaf0,#fdf1d3);margin-bottom:32px}
+.lock{width:52px;height:52px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:none}.lock svg{width:24px;height:24px;color:#2b2210}
+.ddpi h3{font-weight:700;font-size:16px}.ddpi p{font-size:14px;color:var(--ink2);margin:4px 0 12px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.cp{color:var(--mute)}.cp svg{width:15px;height:15px}
+/* toggle */
+.tg{width:44px;height:26px;border-radius:13px;background:#d9d4c9;position:relative;transition:.2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg[aria-checked=true]{background:var(--grad)}.tg[aria-checked=true]::after{left:21px}
+/* nomination */
+.empty{text-align:center;padding:48px 16px 24px}
+.eic{width:88px;height:88px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 22px;color:var(--gold-d)}.eic svg{width:34px;height:34px}
+.empty h2{font-weight:700;font-size:20px}.empty p{color:var(--ink2);max-width:440px;margin:12px auto 26px;line-height:1.55}
+.ncard{border:1px solid var(--line);border-radius:22px;padding:24px}.ncard+.ncard{margin-top:20px}
+.ntop{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.ini{width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-weight:700;flex:none}
+.ntop h3{font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.addm{margin-top:24px;width:100%;height:52px;border:1px dashed #d8c48b;border-radius:16px;color:var(--gold-d);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.max{margin-top:20px;text-align:center;font-size:14px;color:var(--mute)}
+.stepper{display:flex;gap:10px;list-style:none;margin-bottom:28px;flex-wrap:wrap}
+.stepper li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--mute)}
+.stepper li+li::before{content:"";width:28px;height:1px;background:var(--line2);margin-right:2px}
+.dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700}
+.stepper .cur{color:var(--ink)}.stepper .cur .dot{background:var(--grad);border:0}
+.stepper .done{color:var(--ink2)}.stepper .done .dot{background:#e8f7ee;border-color:#bfe5cd;color:var(--green)}
+.nf{border:1px solid var(--line);border-radius:22px;padding:24px}.nf+.nf{margin-top:18px}
+.nfh{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.nfh h2{font-weight:700;font-size:17px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.fld{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--ink2);font-weight:500}
+.in{height:50px;border:1px solid var(--line2);border-radius:14px;padding:0 16px;font-weight:500;font-size:15px;color:var(--ink);background:#fff;width:100%}
+select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%232b2210' stroke-width='1.8' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.in:focus{outline:none;border-color:#c99a1b;box-shadow:0 0 0 3px rgba(230,179,37,.18)}
+.fld.err .in{border-color:var(--red)}.fld .em{color:var(--red);font-size:12.5px;display:none}.fld.err .em{display:block}
+.guard{grid-column:1/-1;background:#fdfbf6;border:1px dashed #ead9a6;border-radius:16px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.guard .gt{grid-column:1/-1;font-size:13.5px;color:var(--gold-d);font-weight:700}
+.alloc{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:14px 18px;border-radius:16px;background:#faf8f4;font-size:14px}
+.alloc b{font-weight:700}.alloc.bad b{color:var(--red)}.alloc.good b{color:var(--green)}
+.acts{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:14px 0 12px;gap:2px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.abox{border:1px solid var(--line);border-radius:22px;padding:22px 24px;margin-bottom:20px}
+.otpc{max-width:440px}
+.otp{display:flex;gap:10px;margin:22px 0 14px}
+.otp input{width:54px;height:58px;text-align:center;border:1px solid var(--line2);border-radius:14px;font-weight:700;font-size:20px}
+.otp input:focus{outline:none;border-color:#c99a1b;box-shadow:0 0 0 3px rgba(230,179,37,.18)}
+.om{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:24px}
+.succ{text-align:center;padding:40px 16px}
+.seal{width:84px;height:84px;border-radius:50%;background:var(--grad);display:grid;place-items:center;margin:0 auto 22px;box-shadow:0 10px 24px rgba(182,140,46,.3)}.seal svg{width:38px;height:38px;stroke-width:2.4}
+.succ h2{font-weight:700;font-size:22px}.succ p{color:var(--ink2);max-width:440px;margin:12px auto 28px;line-height:1.55}
+/* dialog + toast */
+dialog{margin:auto;border:0;border-radius:28px;padding:36px 32px 32px;width:min(430px,calc(100% - 32px));text-align:center;position:fixed}
+dialog::backdrop{background:rgba(30,26,18,.55)}
+.dx{position:absolute;right:22px;top:20px}.dx svg{width:22px;height:22px}
+dialog p{font-weight:500;font-size:18px;margin:12px 0 26px}
+.dlga{display:flex;gap:14px;justify-content:center}.dlga .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* mobile */
+@media (max-width:860px){
+ .links,.search,.rb{display:none}.nav{height:60px}
+ .bc{display:none}.wrap{display:block;padding:16px 16px 40px}
+ .side{width:auto}.item .chev{display:block}.item.cur{background:none;font-weight:500;color:var(--ink2)}
+ body:not(.hub) .side{display:none}body.hub .card{display:none}
+ .card{background:none;padding:0;border-radius:0}
+ .back{display:flex;align-items:center;gap:10px;color:var(--ink2);font-weight:500;margin-bottom:18px}
+ .back span{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+ .back svg{width:18px;height:18px;color:var(--ink)}
+ .hd{border:0;padding-bottom:0;margin-bottom:20px;flex-wrap:wrap}h1{font-size:26px}
+ .panel{background:#fff;border-radius:24px;padding:22px 20px}
+ .sec+.sec{padding-top:22px;margin-top:22px}
+ .grid,.g4{grid-template-columns:1fr 1fr;gap:20px 16px}
+ .fg,.guard{grid-template-columns:1fr}
+ .ddpi{flex-direction:column;align-items:flex-start}
+ .otp{gap:8px}.otp input{width:calc((100% - 40px)/6);height:52px}
+ .acts .btn{flex:1}.ntop h3{font-size:16px}
+ .ncard,.nf{padding:18px}.opt,.doc{padding:0 18px}
+}
+/* type scale: all profile pages except Reports */
+#main:not([data-p=reports]) h1{font-size:22px}
+#main:not([data-p=reports]) h2,#main:not([data-p=reports]) .sh h2,#main:not([data-p=reports]) .empty h2,#main:not([data-p=reports]) .succ h2{font-size:18px!important}
+#main:not([data-p=reports]) h3,#main:not([data-p=reports]) .ntop h3,#main:not([data-p=reports]) .ddpi h3,#main:not([data-p=reports]) .v,#main:not([data-p=reports]) .in{font-size:14px}
+#main:not([data-p=reports]) .sub,#main:not([data-p=reports]) .k,#main:not([data-p=reports]) .fld,#main:not([data-p=reports]) .note,#main:not([data-p=reports]) .ddpi p,#main:not([data-p=reports]) .legend,#main:not([data-p=reports]) .stepper li{font-size:13px}
+#main[data-p=reports] h1{font-size:22px}#main[data-p=reports] .sh h2{font-size:18px!important}#main[data-p=reports] .opt,#main[data-p=reports] .doc{font-size:14px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E9C866"/><stop offset=".55" stop-color="#C99A1B"/><stop offset="1" stop-color="#A67C00"/></linearGradient></defs>
+<symbol id="pen" viewBox="0 0 24 24"><path fill="none" stroke="url(#pg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20.2 7.8a2.4 2.4 0 0 0-3.4-3.4L4.6 16.6a2 2 0 0 0-.5.85l-1.1 3.6a.45.45 0 0 0 .56.56l3.6-1.1a2 2 0 0 0 .85-.5L20.2 7.8ZM14.8 6.4l3.4 3.4"/></symbol>
+<symbol id="pdf" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8l-5.5-5.5Z" fill="#fff" stroke="#a67c00" stroke-width="1.5"/><path d="M14 2.5V8h5.5" fill="none" stroke="#a67c00" stroke-width="1.5"/><rect x="3" y="12" width="13" height="7" rx="1.5" fill="#a67c00"/><text x="9.5" y="17.4" text-anchor="middle" font-size="5" font-weight="700" fill="#fff" font-family="Arial">PDF</text></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol><symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol></svg>
+
+<nav class="nav"><div class="nl"><div class="logo"><i></i>GoldenPi</div><div class="links"><a>Bonds</a><a>FD</a><a>Bond Utsav</a><a>Refer &amp; earn</a></div></div>
+<div class="nr"><div class="search"><svg class="i" style="width:16px;color:#e6b325" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Search for bonds, FD or IPO</div>
+<button class="rb" aria-label="Notifications"><svg class="i" style="width:17px" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16ZM10 21h4"/></svg></button><button class="rb">Portfolio</button><button class="avt" aria-label="Profile">RS</button></div></nav>
+<nav class="bc" aria-label="Breadcrumb">Home <svg class="i"><use href="#chev"/></svg> Profile <svg class="i"><use href="#chev"/></svg> <span id="bcc">User details</span></nav>
+
+<div class="wrap">
+<aside class="side">
+ <button class="selp">Selected profile <svg class="i" style="width:18px"><use href="#down"/></svg></button>
+ <div class="me"><div class="av">RS</div><div><div class="nm">Rohit Sharma <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="11" fill="#0a7a3d"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="cid">Client ID RS20XXXXX · KYC verified</div></div></div>
+ <div class="grp">
+  <button class="item" data-go="user"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>User details<svg class="i chev"><use href="#chev"/></svg></button>
+  <button class="item" data-go="bank"><svg class="i" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>Bank account details<svg class="i chev"><use href="#chev"/></svg></button>
+  <button class="item" data-go="demat"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg>Demat<svg class="i chev"><use href="#chev"/></svg></button>
+  <button class="item" data-go="nomination"><svg class="i"><use href="#users"/></svg>Bond nomination<svg class="i chev"><use href="#chev"/></svg></button>
+  <button class="item" data-go="reports"><svg class="i"><use href="#dl"/></svg>Reports &amp; documents<svg class="i chev"><use href="#chev"/></svg></button>
+  <button class="item" data-go="security"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>Security<svg class="i chev"><use href="#chev"/></svg></button>
+ </div>
+ <button class="item lo" id="lo"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+</aside>
+<main class="card" id="main"></main>
+</div>
+
+<dialog id="dlg"><button class="dx" data-x aria-label="Close"><svg class="i"><use href="#x"/></svg></button><p>Are you sure you want to logout?</p>
+<div class="dlga"><button class="btn o" data-x data-t="Logged out">Logout</button><button class="btn p" data-x>Cancel</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),M=$('#main');
+const ic=(id,c='i')=>`<svg class="${c}"><use href="#${id}"/></svg>`;
+const pen=l=>`<button class="pen" aria-label="Edit ${l}" data-t="Edit ${l}">${ic('pen','')}</button>`;
+const kv=(k,v,x='')=>`<div><div class="k">${k}${x}</div><div class="v">${v}</div></div>`;
+const head=(t,s,r='',nb)=>`<button class="back" data-hub><span>${ic('left','i')}</span>Profile</button><div class="hd${nb?' nb':''}"><div><h1>${t}</h1><p class="sub">${s}</p></div>${r}</div>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+/* ---------- static pages ---------- */
+const P={
+user:()=>head('User details','Manage your personal information and account preferences.')+`<div class="panel">
+ <div class="sec grid">${kv('Investor type','Resident Indian citizen')}${kv('Risk appetite','Moderate',pen('risk appetite'))}
+ <div><div class="k">Communication language</div><select class="sel" aria-label="Communication language"><option>English</option><option>हिन्दी</option></select></div></div>
+ <div class="sec"><div class="sh"><h2>Contact</h2></div><div class="grid">${kv('Email','ro•••••@gmail.com '+ic('check','i ok'),pen('email'))}${kv('Phone','+91 ••••• •4321 '+ic('check','i ok'),pen('phone'))}</div></div>
+ <div class="sec"><div class="sh"><h2>Personal details</h2><span class="kyc">${ic('lock')}As per KYC</span></div><div class="grid">${kv('PAN','ABCDE••••F')}${kv('Date of birth','[DD-MMM-YYYY]')}${kv('Gender','Male')}${kv("Father's or spouse's name",'[Full name]')}</div></div></div>`,
+bank:()=>head('Bank account details','Where your coupons and maturity payouts are credited.')+`<div class="panel"><div class="sec"><div class="sh"><h2 style="display:flex;gap:10px;align-items:center">HDFC Bank ${pen('bank account')}</h2><span class="pill sm">Primary</span></div>
+ <div class="grid">${kv('Bank name','HDFC Bank')}${kv('IFSC code','HDFC0XXXXXX')}${kv('Account number','XXXXX4321')}</div></div></div>`,
+demat:()=>head('Demat','Your demat account details.')+`<div class="panel">
+ <div class="ddpi"><div class="lock">${ic('lock')}</div><div><h3>Sell your bonds anytime, in one tap</h3><p>Activate DDPI (Demat Debit and Pledge Instruction) once to sell before maturity, without authorising every sale.</p><button class="btn p sm" data-t="DDPI activation started">Activate DDPI →</button></div></div>
+ <div class="sec"><div class="sh"><h2>Demat account</h2></div><div class="grid g4">${kv('DP ID','12081600 <button class="cp" aria-label="Copy DP ID" data-t="DP ID copied">'+ic('copy')+'</button>')}${kv('Client ID','12081600')}${kv('Broker name (DP)','GoldenPi Securities Pvt. Ltd.')}${kv('DP provider','CDSL')}${kv('PAN','ABCDE••••F')}</div></div>
+ <div class="sec"><div class="sh"><h2 style="display:flex;gap:10px;align-items:center">External demat account ${pen('external demat')}</h2></div><div class="grid g4">${kv('DP provider','CDSL')}${kv('Client ID','•••• •••• 9889')}${kv('DP ID','—')}${kv('Broker name (DP)','[Broker name]')}</div></div></div>`,
+security:()=>head('Security','How you sign in and approve actions.')+`<div class="panel"><div class="grid">${kv('Password','••••••••',pen('password'))}${kv('MPIN','••••',pen('MPIN'))}
+ <div><div class="k">Biometric sign-in</div><div class="v"><button class="tg" role="switch" aria-checked="true" id="bio" aria-label="Biometric sign-in"></button><span id="biol">On</span></div></div></div>
+ <p class="note">Changing your password or MPIN needs an OTP on your registered phone.</p></div>`,
+reports:()=>head('Reports &amp; Documents','Download statements and documents')+`<div class="panel">
+ <div class="sh"><h2 style="font-size:17px">Investment report</h2><label class="fyw"><select id="fy" aria-label="Financial year"><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option></select>${ic('down')}</label></div>
+ <div class="opts" role="radiogroup" aria-label="Report type">${['Portfolio Holdings','Cashflow Statement','Transaction Summary'].map((r,i)=>`<button class="opt" role="radio" aria-checked="${!i}">${r}<span class="rd"></span></button>`).join('')}</div>
+ <div class="acts" style="margin-top:22px"><button class="btn p" id="req">Request report</button></div>
+ <div class="hr"></div><div class="sh"><h2 style="font-size:17px">Important Documents</h2></div>
+ <div class="opts">${['KYC Application Form','AGTS Report (FY 2025-26)'].map(d=>`<button class="doc" data-t="Downloading ${d}"><svg width="24" height="24"><use href="#pdf"/></svg>${d}<span class="dli">${ic('dl')}</span></button>`).join('')}</div>
+ <p class="note">Reports are emailed to your registered email address.</p></div>`
+};
+
+/* ---------- nomination ---------- */
+const MAX=3,REL=['Spouse','Son','Daughter','Father','Mother','Brother','Sister','Other'],GREL=['Father','Mother','Legal guardian'];
+let N=[],draft=[],nstep='list';
+const blank=()=>({name:'',rel:'',dob:'',share:'',pan:'',gname:'',grel:''});
+const age=d=>{if(!d)return 99;const b=new Date(d),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const minor=n=>age(n.dob)<18;
+const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const initials=s=>s.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const total=a=>a.reduce((s,n)=>s+(+n.share||0),0);
+const COL=['#d9a92c','#b9a57a','#7f735c'];
+const steps=c=>`<ol class="stepper">${['Nominee details','Review','E-sign'].map((s,i)=>`<li class="${i<c?'done':i==c?'cur':''}"${i==c?' aria-current="step"':''}><span class="dot">${i<c?'✓':i+1}</span>${s}</li>`).join('')}</ol>`;
+const ncard=(n,i)=>`<div class="ncard"><div class="ntop"><div class="ini">${initials(n.name)}</div><h3>${n.name}${minor(n)?' <span class="pill sm n">Minor</span>':''}${nstep=='list'?pen(n.name).replace('data-t="Edit '+n.name+'"','data-edit="'+i+'"'):''}</h3></div>
+ <div class="grid g4">${kv('Date of birth',fmt(n.dob))}${kv('Relationship',n.rel)}${minor(n)?kv('Guardian',`${n.gname} (${n.grel})`):(n.pan?kv('PAN',n.pan):'')}${kv('Allocation percentage',n.share+'%')}</div></div>`;
+
+function nom(){
+ if(nstep=='list'){
+  if(!N.length) return head('Bond nomination','Manage your nominee information for seamless transfers.','',1)+`<div class="panel"><div class="empty"><div class="eic">${ic('users')}</div><h2>Protect your investments for the future</h2><p>Add a nominee so your bonds can be smoothly transferred to your chosen nominee when needed.</p><button class="btn p" data-add>${ic('plus')} Add nominee</button></div></div>`;
+  return head('Bond nomination','Manage your nominee information for seamless transfers.','<span class="pill">Nomination active</span>',1)+`<div>${N.map(ncard).join('')}
+   ${N.length<MAX?`<button class="addm" data-add>${ic('plus')} Add another nominee</button>`:`<p class="max">You've added the maximum of ${MAX} nominees.</p>`}</div>`;
+ }
+ if(nstep=='form'){
+  const t=total(draft);
+  return head(N.length?'Edit nominees':'Add a new nominee',`You can add up to ${MAX} nominees. Shares must add up to 100%.`,'',1)+steps(0)+
+  draft.map((n,i)=>`<div class="nf" data-i="${i}"><div class="nfh"><h2>Nominee ${i+1}</h2>${draft.length>1?`<button class="lnk" data-rm="${i}">Remove</button>`:''}</div><div class="fg">
+   ${f(i,'name',"Nominee's full name",'text',n.name)}
+   <label class="fld">Relationship<select class="in" data-k="rel"><option value="">Select relationship</option>${REL.map(r=>`<option${r==n.rel?' selected':''}>${r}</option>`).join('')}</select><span class="em">Select a relationship</span></label>
+   ${f(i,'dob','Date of birth','date',n.dob)}${f(i,'share','Share (%)','number',n.share)}
+   ${minor(n)?`<div class="guard"><div class="gt">Nominee is a minor — add a guardian</div>${f(i,'gname',"Guardian's full name",'text',n.gname)}
+    <label class="fld">Guardian's relationship to nominee<select class="in" data-k="grel"><option value="">Select</option>${GREL.map(r=>`<option${r==n.grel?' selected':''}>${r}</option>`).join('')}</select><span class="em">Required</span></label></div>`
+    :f(i,'pan','PAN (optional)','text',n.pan)}
+  </div></div>`).join('')+
+  (draft.length<MAX?`<button class="addm" data-more>${ic('plus')} Add another nominee</button>`:'')+
+  `<div class="alloc ${t==100?'good':'bad'}" id="alloc"><span>Total share <b>${t}%</b> of 100%</span>${draft.length>1?'<button class="lnk" data-split>Split equally</button>':''}</div>
+  <div class="acts"><button class="btn p" data-review>Continue to review</button><button class="btn t" data-cancel>Cancel</button></div>`;
+ }
+ if(nstep=='review') return head('Review nominee details','Please check everything before you e-sign.','',1)+steps(1)+
+  `<div class="abox"><div class="sh" style="margin:0"><h2 style="font-size:16px">Allocation for ${draft.length} nominee${draft.length>1?'s':''}</h2><span class="pill sm">100% allocated</span></div>
+   <div class="bar">${draft.map((n,i)=>`<i style="width:${n.share}%;background:${COL[i]}"></i>`).join('')}</div>
+   <div class="legend">${draft.map((n,i)=>`<span><i style="background:${COL[i]}"></i>${n.name} · ${n.share}%</span>`).join('')}</div></div>`+
+  draft.map(ncard).join('')+`<p class="note">By proceeding you confirm these details are accurate. You'll e-sign the nomination form with an OTP sent to your registered mobile.</p>
+  <div class="acts"><button class="btn p" data-esign>Proceed to e-sign</button><button class="btn t" data-back>Back</button></div>`;
+ if(nstep=='otp') return head('E-sign nomination','Confirm with the OTP sent to your registered mobile number.','',1)+steps(2)+
+  `<div class="otpc"><p style="color:var(--ink2)">OTP sent to <b>+91 ••••• •4321</b></p><div class="otp">${Array.from({length:6},(_,i)=>`<input inputmode="numeric" maxlength="1" aria-label="Digit ${i+1} of 6">`).join('')}</div>
+  <div class="om"><span id="tm">OTP valid for 10:00</span><button class="lnk" data-resend>Resend OTP</button></div>
+  <div class="acts" style="margin:0"><button class="btn p" id="vfy" disabled>Verify and e-sign</button><button class="btn t" data-back2>Back</button></div></div>`;
+ if(nstep=='done') return `<div class="succ"><div class="seal">${ic('check')}</div><h2>Nomination updated successfully!</h2><p>Your nominee details have been updated and the e-signed form has been submitted to CDSL.</p><button class="btn p" data-fin>View nominees</button></div>`;
+}
+const f=(i,k,l,t,v)=>`<label class="fld">${l}<input class="in" data-k="${k}" type="${t}" value="${v||''}"${t=='number'?' min="1" max="100"':''}${t=='date'?` max="${new Date().toISOString().slice(0,10)}"`:''}><span class="em">${k=='share'?'Enter 1–100':'Required'}</span></label>`;
+
+/* ---------- router ---------- */
+let cur='user',timer;
+function go(id,hub){
+ cur=id;clearInterval(timer);M.dataset.p=id;
+ document.body.classList.toggle('hub',!!hub);
+ document.querySelectorAll('.item[data-go]').forEach(b=>b.classList.toggle('cur',b.dataset.go==id));
+ $('#bcc').textContent=document.querySelector(`[data-go="${id}"]`).textContent.trim();
+ M.innerHTML=id=='nomination'?nom():P[id]();
+ if(id=='nomination'&&nstep=='otp')otpInit();
+ scrollTo(0,0);
+}
+const rn=()=>go('nomination');
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.go)return go(d.go);
+ if('hub' in d)return document.body.classList.add('hub');
+ if(t.id=='lo')return $('#dlg').showModal();
+ if('x' in d){$('#dlg').close();if(d.t)toast(d.t);return}
+ if(t.classList.contains('opt')){t.parentNode.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-checked',o===t));return}
+ if(t.id=='req'){const r=document.querySelector('.opt[aria-checked=true]').textContent;return toast(`${r} for ${$('#fy').value} will be emailed to you`)}
+ if(t.id=='bio'){const on=t.getAttribute('aria-checked')!='true';t.setAttribute('aria-checked',on);$('#biol').textContent=on?'On':'Off';return}
+ if(d.t)return toast(d.t);
+ // nomination
+ if('add' in d){draft=N.length?N.map(n=>({...n})):[];draft.push(blank());nstep='form';return rn()}
+ if(d.edit!=null){draft=N.map(n=>({...n}));nstep='form';rn();return document.querySelectorAll('.nf')[d.edit].scrollIntoView({block:'center'})}
+ if('more' in d){draft.push(blank());return rn()}
+ if(d.rm!=null){draft.splice(+d.rm,1);return rn()}
+ if('split' in d){const b=Math.floor(100/draft.length);draft.forEach((n,i)=>n.share=String(i?b:100-b*(draft.length-1)));return rn()}
+ if('cancel' in d){nstep='list';return rn()}
+ if('review' in d){if(validate()){nstep='review';rn()}return}
+ if('back' in d){nstep='form';return rn()}
+ if('esign' in d){nstep='otp';return rn()}
+ if('back2' in d){nstep='review';return rn()}
+ if('resend' in d){otpInit();return toast('OTP sent again')}
+ if(t.id=='vfy'){N=draft.map(n=>({...n}));nstep='done';return rn()}
+ if('fin' in d){nstep='list';return rn()}
+});
+M.addEventListener('input',e=>{
+ const el=e.target,nf=el.closest('.nf');if(!nf||!el.dataset.k)return;
+ const n=draft[nf.dataset.i],k=el.dataset.k,was=minor(n);n[k]=el.value;el.closest('.fld').classList.remove('err');
+ if(k=='dob'&&was!=minor(n)){rn();return}
+ if(k=='share'){const t=total(draft),a=$('#alloc');a.className='alloc '+(t==100?'good':'bad');a.querySelector('b').textContent=t+'%'}
+});
+function validate(){
+ let ok=true;
+ document.querySelectorAll('.nf').forEach(nf=>{const n=draft[nf.dataset.i];
+  nf.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(k=='pan')return;
+   const bad=k=='share'?!(+n.share>=1&&+n.share<=100):!n[k];if(bad){el.closest('.fld').classList.add('err');ok=false}})});
+ if(total(draft)!=100){ok=false;toast('Shares must add up to 100%')}
+ else if(!ok)toast('Please fill in the highlighted fields');
+ if(!ok)document.querySelector('.fld.err')?.scrollIntoView({block:'center'});
+ return ok;
+}
+function otpInit(){
+ const ins=[...document.querySelectorAll('.otp input')],v=$('#vfy');ins.forEach(i=>i.value='');v.disabled=true;ins[0].focus();
+ ins.forEach((inp,i)=>{inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');if(inp.value&&ins[i+1])ins[i+1].focus();v.disabled=ins.some(x=>!x.value)};
+  inp.onkeydown=e=>{if(e.key=='Backspace'&&!inp.value&&ins[i-1])ins[i-1].focus()};
+  inp.onpaste=e=>{e.preventDefault();(e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6)).split('').forEach((c,j)=>ins[j]&&(ins[j].value=c));v.disabled=ins.some(x=>!x.value)}});
+ let s=600;clearInterval(timer);timer=setInterval(()=>{s--;const el=$('#tm');if(!el||s<0)return clearInterval(timer);el.textContent=`OTP valid for ${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},1000);
+}
+// ?page=nomination&state=active for a pre-filled demo
+const q=new URLSearchParams(location.search);
+if(q.get('state')=='active')N=[{name:'Jiya Sharma',rel:'Daughter',dob:'2017-12-10',share:'50',gname:'Rohit Sharma',grel:'Father'},{name:'Vaishnavi Sharma',rel:'Spouse',dob:'1992-04-18',share:'50',pan:'ABCDE••••F'}];
+go(q.get('page')||'user',matchMedia('(max-width:860px)').matches&&!q.get('page'));
+</script>
+</body></html>

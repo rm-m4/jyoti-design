@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports and documents</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f6f4f0;--ink:#2b2210;--ink2:#5a5140;--mute:#8a8273;--line:#efe9de;--gold:#c9a13a;--gold-d:#8f6a12;--grad:linear-gradient(100deg,#f6e7b5 0%,#e4b83f 50%,#b68c2e 100%)}
+body{background:var(--bg);font-family:Satoshi,Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;padding:32px 16px}
+button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.page{max-width:720px;margin:0 auto}
+h1{font-weight:700;font-size:28px;letter-spacing:-.3px}
+.sub{color:var(--ink2);font-size:16px;margin-top:6px}
+.panel{background:#fff;border-radius:28px;padding:28px 24px;margin-top:22px;box-shadow:0 1px 0 rgba(43,34,16,.03)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.sh h2{font-weight:700;font-size:17px}
+.fy{position:relative;display:flex;align-items:center}
+.fy select{appearance:none;font-weight:500;font-size:17px;padding-right:22px}
+.fy svg{position:absolute;right:0;width:14px;height:14px;pointer-events:none}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt,.doc{display:flex;align-items:center;width:100%;height:62px;padding:0 22px;border:1px solid var(--line);border-radius:22px;font-weight:500;font-size:16px;text-align:left;background:#fff;transition:border-color .15s,background .15s}
+.opt{justify-content:space-between}
+.rd{width:24px;height:24px;border-radius:50%;border:1.5px solid #6b6355;display:grid;place-items:center}
+.opt[aria-checked=true]{border-color:#d4b04f;background:#fdfbf6}
+.opt[aria-checked=true] .rd{border-color:var(--gold)}
+.opt[aria-checked=true] .rd::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:54px;padding:0 34px;border-radius:27px;font-weight:700;font-size:17px;background:var(--grad);box-shadow:0 6px 14px rgba(182,140,46,.28);margin-top:22px}
+.btn:active{transform:translateY(1px)}
+.hr{border-top:1px solid var(--line);margin:30px 0 28px}
+.doc{gap:12px}.doc .dl{margin-left:auto;color:var(--gold-d)}
+.doc:hover{border-color:#d4b04f}
+.note{font-size:13.5px;color:var(--mute);margin-top:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){body{padding:24px 16px}h1{font-size:26px}.sub{font-size:15px}.panel{padding:24px 18px}.opt,.doc{padding:0 18px;height:58px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="pdf" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8l-5.5-5.5Z" fill="#fff" stroke="#a67c00" stroke-width="1.5"/><path d="M14 2.5V8h5.5" fill="none" stroke="#a67c00" stroke-width="1.5"/><rect x="3" y="12" width="13" height="7" rx="1.5" fill="#a67c00"/><text x="9.5" y="17.4" text-anchor="middle" font-size="5" font-weight="700" fill="#fff" font-family="Arial">PDF</text></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+</svg>
+<main class="page">
+ <h1>Reports &amp; Documents</h1>
+ <p class="sub">Download statements and documents</p>
+ <section class="panel">
+  <div class="sh"><h2>Investment report</h2>
+   <label class="fy"><select id="fy" aria-label="Financial year"><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option></select><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label></div>
+  <div class="opts" role="radiogroup" aria-label="Report type">
+   <button class="opt" role="radio" aria-checked="true">Portfolio Holdings<span class="rd"></span></button>
+   <button class="opt" role="radio" aria-checked="false">Cashflow Statement<span class="rd"></span></button>
+   <button class="opt" role="radio" aria-checked="false">Transaction Summary<span class="rd"></span></button>
+  </div>
+  <button class="btn" id="req">Request report</button>
+  <div class="hr"></div>
+  <div class="sh"><h2>Important Documents</h2></div>
+  <div class="opts">
+   <button class="doc" data-d="KYC Application Form"><svg width="24" height="24"><use href="#pdf"/></svg>KYC Application Form<svg class="i dl"><use href="#dl"/></svg></button>
+   <button class="doc" data-d="AGTS Report (FY 2025-26)"><svg width="24" height="24"><use href="#pdf"/></svg>AGTS Report (FY 2025-26)<svg class="i dl"><use href="#dl"/></svg></button>
+  </div>
+  <p class="note">Reports are emailed to your registered email address.</p>
+ </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const T=document.getElementById('toast');
+const toast=m=>{T.textContent=m;T.classList.add('on');clearTimeout(T.t);T.t=setTimeout(()=>T.classList.remove('on'),2400)};
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>document.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',x===o)));
+document.getElementById('req').onclick=()=>toast(`${document.querySelector('.opt[aria-checked=true]').textContent} for ${fy.value} will be emailed to you`);
+document.querySelectorAll('.doc').forEach(d=>d.onclick=()=>toast('Downloading '+d.dataset.d));
+</script>
+</body></html>
