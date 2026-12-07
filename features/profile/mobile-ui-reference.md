@@ -1,10 +1,10 @@
 # Mobile view – reference UI (use this every time)
 
-Source of truth: `profile-mobile.html` (was profile-mobile-v33.html) (iPhone 15 Pro, 393 × 852). Figma copy: https://www.figma.com/design/OJtpZoVwVrEXbb3E0O6KTt
+Source of truth: `prototype-mobile.html` (was profile-mobile-v33.html) (iPhone 15 Pro, 393 × 852). Figma copy: https://www.figma.com/design/OJtpZoVwVrEXbb3E0O6KTt
 
 Rules
 - Phone-view requests change only the mobile file. Never touch desktop unless asked.
-- Don't add Figma unless asked. Send HTML (with the Inter font embedded) as a download, not PNGs.
+- Don't add Figma unless asked. Send HTML as a download, not PNGs. Make the download with `python3 tools/build.py features/profile/prototype-mobile.html`, which builds the Inter font into the file.
 - Only recolour existing separators; never add new dividers.
 
 Type & colour

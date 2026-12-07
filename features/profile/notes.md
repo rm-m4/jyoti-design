@@ -1,24 +1,24 @@
-# Profile v2: desktop + mobile web
+# Profile: notes
 
-This is the second profile design pass, iterated with Jyoti and Raman. It builds on the uploaded desktop v61 and mobile v25 files.
+Profile area for web and phone: Account details, Bank, Demat, Bond nomination, Reports & documents, Security, Other information, Logout. This is the second design pass, iterated with Jyoti and Raman, building on desktop v61 and mobile v25.
 
-## Open first
-
+## Files
 | File | What it is |
 |---|---|
-| `profile-mobile.html` | **Latest mobile web profile.** Was mobile v33. iPhone 15 Pro size (393 × 852), with the Inter font embedded so it works offline. Reports open in a bottom sheet. |
-| `profile-desktop.html` | **Latest desktop profile.** Was v71. Reports open as an inline accordion with gold radio buttons. |
-| `MOBILE-UI-REFERENCE.md` | The rules to follow every time the phone view changes. |
+| `prototype-mobile.html` | **Latest phone version** (was mobile v33). iPhone 15 Pro, 393 × 852. Reports open in a bottom sheet. |
+| `prototype-desktop.html` | **Latest desktop version** (was v71). Reports open as an inline accordion with gold radio buttons. |
+| `mobile-ui-reference.md` | Rules to follow every time the phone view changes. |
+| `refs/` | Screenshots shared during review, numbered in the order shared. |
 
-Figma (editable, auto-layout, 13 mobile screens): https://www.figma.com/design/OJtpZoVwVrEXbb3E0O6KTt. It's the "GoldenPi Profile – Mobile web" file in the GPI - Design Team space.
-
-Original inputs: `../../references/source-html/profile-v2/` (desktop v61, mobile v25).
-Screenshots shared during review: `../../references/screenshots/profile-v2/`, numbered in the order shared.
+- Both prototypes link the shared Inter font and images in `../../design-system/`. For an offline copy to send, run `python3 tools/build.py features/profile/prototype-mobile.html`.
+- These files predate `tokens.css` and still use their own colours. See "Moving older prototypes onto the tokens" in `design-system/README.md`.
+- Figma (editable, auto-layout, 13 mobile screens): https://www.figma.com/design/OJtpZoVwVrEXbb3E0O6KTt. It's the "GoldenPi Profile – Mobile web" file in the GPI - Design Team space.
+- Original inputs: `archive/profile/source/` (desktop v61, mobile v25). Profile v1, which has the full bond nomination flow and the older Reports versions, is in `archive/profile-v1/`.
 
 ## Working rules (from review)
 - Phone-view requests change only the mobile file, and desktop requests change only the desktop file.
 - Don't create or change anything in Figma unless asked.
-- Share HTML files as downloads, never PNG screenshots, and don't run UI tests.
+- Share HTML files as downloads, never PNG screenshots, and don't run UI tests. Use `tools/build.py` to make the download.
 - Never add new dividers. Only recolour the ones that already exist.
 
 ## Mobile: current state
@@ -65,4 +65,15 @@ Screenshots shared during review: `../../references/screenshots/profile-v2/`, nu
 - Confirm the desktop subtexts for Account details and Other information.
 - Mobile + Figma still show "Client ID RS20XXXXX · KYC verified" (desktop now "ID: RM1234").
 - Figma: profile photo and DDPI illustration are placeholders; logo mark simplified.
-- Desktop loads Inter from Google Fonts (mobile has it embedded).
+
+## Decisions carried over from profile v1
+- Sign-in and security moved out of User details onto their own **Security** page.
+- Edit icon: plain gold gradient pencil. Biometric toggle: gold.
+- Logout dialog is centred: "Are you sure you want to logout?", outlined Logout + gold Cancel.
+- Reports & documents: no separators between rows. Desktop uses an accordion, phone a bottom sheet.
+- Profile v1 type scale: h1 22px, h2 18px, h3 and values 14px, labels 13px. Reports used 22/18/14 only. Profile v2 has its own sizes (see Current state above).
+- A sharper-corners pass was tried and reverted.
+
+## Placeholder copy to confirm
+- Bank subtitle "Where your coupons and maturity payouts are credited."
+- "All time" range text "Since you started investing".
