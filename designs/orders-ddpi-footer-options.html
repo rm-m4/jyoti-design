@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#f5f3ef;color:#2b2418;width:1240px;padding:32px}
+.lab{font-size:15px;font-weight:700;margin:26px 0 10px;display:flex;gap:10px;align-items:center}
+.lab:first-child{margin-top:0}
+.lab em{font-style:normal;font-size:12px;font-weight:600;background:#e6f4ea;color:#2e7d4f;padding:4px 10px;border-radius:999px}
+.card{background:#fff;border-radius:22px;padding:24px 34px 26px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);padding-bottom:20px}
+.grid span{display:block;font-size:13px;color:#8a8274;margin-bottom:6px}
+.grid div{font-size:17px;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;border-top:1px solid #eee9df;padding-top:18px}
+.ob{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #d9c48d;color:#8a6a1c;font-weight:600;font-size:15px;padding:11px 20px;border-radius:999px;white-space:nowrap;background:#fff}
+.fb{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#f1dc9a,#b8902c);color:#2b2418;font-weight:600;font-size:15px;padding:12px 22px;border-radius:999px;white-space:nowrap}
+.lk{display:inline-flex;align-items:center;gap:8px;color:#8a6a1c;font-weight:600;font-size:15px;white-space:nowrap}
+.sp{flex:1}
+.nudge{display:flex;align-items:center;gap:14px;background:#fbf3df;border:1px solid #f0e2b8;border-radius:14px;padding:14px 16px 14px 18px;margin-top:16px}
+.nudge .ic{width:38px;height:38px;border-radius:50%;background:#f3dd9b;display:flex;align-items:center;justify-content:center;flex:none}
+.nudge b{display:block;font-size:15px}
+.nudge small{font-size:13px;color:#6b6252}
+svg{flex:none}
+</style></head><body>
+<!-- icons -->
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 3v5h5M12 11v6m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="sh" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div class="lab">A · Button pair, right-aligned <em>Recommended</em></div>
+<div class="card">
+ <div class="grid"><section><span>Order Date</span><div>16-Nov-2026</div></section><section><span>Investment</span><div>₹ 99,169.60</div></section><section><span>Units</span><div>1</div></section><section><span>Type</span><div>Early Sell</div></section><section><span>Tenure</span><div>9 Months</div></section><section><span>YTC</span><div>11.7%</div></section><section><span>Status</span><div>Pending</div></section></div>
+ <div class="row"><span style="font-size:13px;color:#8a8274">Activate DDPI to sell without authorising every time</span><div class="sp"></div>
+  <span class="ob"><svg width="18" height="18"><use href="#doc"/></svg>Download Deal sheet</span>
+  <span class="fb"><svg width="18" height="18"><use href="#sh"/></svg>Activate DDPI</span></div>
+</div>
+
+<div class="lab">B · Link left, button right (no extra text)</div>
+<div class="card">
+ <div class="grid"><section><span>Order Date</span><div>16-Nov-2026</div></section><section><span>Investment</span><div>₹ 99,169.60</div></section><section><span>Units</span><div>1</div></section><section><span>Type</span><div>Early Sell</div></section><section><span>Tenure</span><div>9 Months</div></section><section><span>YTC</span><div>11.7%</div></section><section><span>Status</span><div>Pending</div></section></div>
+ <div class="row"><span class="lk"><svg width="18" height="18"><use href="#doc"/></svg>Download Deal sheet</span><div class="sp"></div>
+  <span class="fb"><svg width="18" height="18"><use href="#sh"/></svg>Activate DDPI →</span></div>
+</div>
+
+<div class="lab">C · Download in row, DDPI as a nudge card below</div>
+<div class="card">
+ <div class="grid"><section><span>Order Date</span><div>16-Nov-2026</div></section><section><span>Investment</span><div>₹ 99,169.60</div></section><section><span>Units</span><div>1</div></section><section><span>Type</span><div>Early Sell</div></section><section><span>Tenure</span><div>9 Months</div></section><section><span>YTC</span><div>11.7%</div></section><section><span>Status</span><div>Pending</div></section></div>
+ <span class="lk"><svg width="18" height="18"><use href="#doc"/></svg>Download Deal sheet</span>
+ <div class="nudge"><div class="ic"><svg width="20" height="20" style="color:#8a6a1c"><use href="#sh"/></svg></div>
+  <div><b>Sell anytime, in one tap</b><small>Activate DDPI once — no authorisation needed for future sales.</small></div><div class="sp"></div>
+  <span class="fb">Activate DDPI →</span></div>
+</div>
+</body></html>
