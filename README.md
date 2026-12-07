@@ -6,6 +6,7 @@ GoldenPi designs: the profile area (User details, Bank, Demat, Security, Bond no
 
 | File | What it is |
 |---|---|
+| `designs/goldenpi-my-orders.html` | **Latest My Orders page** (desktop + phone, single self-contained file with logos embedded). Live preview: https://claude.ai/artifact/P3xFjUhtJzFPbHAgtagi65 |
 | `designs/profile-v2/` | **Latest profile pass (desktop + mobile web).** `profile-desktop.html`, `profile-mobile.html` (iPhone 15 Pro, Inter embedded), rules in `MOBILE-UI-REFERENCE.md`, progress + open items in its `README.md`. Figma: https://www.figma.com/design/OJtpZoVwVrEXbb3E0O6KTt |
 | `designs/credit-risk-o-meter.html` | **Latest Credit Risk-o-Meter** (SEBI credit risk meter for a bond, in the bond page's "Documents and more" accordion). Needle swings in on load; "Preview rating" buttons move it between bands. Live preview: https://claude.ai/artifact/PSNCsEeY1Eb5gh8SYtPo5B |
 | `designs/goldenpi-sell-anytime.html` | **Latest Sell Anytime web flow.** Clickable prototype covering Explore, bond detail, portfolio, setup, sell summary, OTP, order placed and My Orders. Live preview: https://claude.ai/artifact/1Y9iFViNx94GSLWpCyjT5Q |
@@ -72,6 +73,33 @@ Where to put "Activate DDPI" on goldenpi.com/profile/orders next to "Download De
 - **Open:**
   - The 810 Figma frame still shows "Try again" and does not match the design system exactly. Next pass: the exact Holdings-tab button (gradient `#fdf2d0 → #e6b325 → #b38600`, 36px tall, 12px Semi Bold uppercase with 1px letter spacing), cards white with a `#e7e3d9` 1px stroke and radius 20, section titles 16 `#a67c00`, metric labels 14 Medium and values 18 Semi Bold in `#514834`, tags `#fff3df`/`#f59e0b`, everything in auto-layout. Satoshi can't be loaded by the Figma tool, so Inter Semi Bold stands in for Bold.
   - Confirm the copy "takes about 2 minutes" / "revoke anytime" against the real CDSL flow if the info line comes back.
+
+## My Orders (`goldenpi-my-orders.html`)
+Rebuilt from the uploaded my-orders HTML (`references/source-html/my-orders/`) against Figma file mBJHCH0rxcPRbCYFwVKiSy (GoldenPi Web Design V2) and reference frames in oQmZjG3jljljULiHDJ7lWc.
+
+- **Tabs:** Bonds / IPO / FD. Selection pill per Figma 11838:9320 — caps, 12px SemiBold, gold gradient active pill, white track with gold bottom hairline. Phone: full-width toggle.
+- **Desktop card (2 lines):** logo 42px (no outline) · name 15 SemiBold | amount 15 SemiBold; line 2 `BUY` (green #0a8a43, SemiBold) • units • YTM • date | status tag under the amount (one right-aligned column). Padding 28/32, 16px between cards. No arrow on desktop. Selected card = 2px gold bottom stroke only; hover lifts 2px; no focus ring on mouse click.
+- **Phone card (3 lines):** name | amount ›; details | date; status tag below. Arrow kept on phone.
+- **Status tags:** sentence case always (enforced in JS), Regular 400, 12px, padding 3/10. Colours: bad `#fde3e0`/`#b42318`, wait `#fcefc7`/`#8a6500`, good `#dcf3e5`/`#17663a`. Same style in cards and panel header.
+- **Statuses:** Failed, Authorisation pending (was "Awaiting authorisation"), Processing, Settled, Cancelled, Pending, Allotted, Booked.
+- **Right panel (desktop) / details page (phone):** head (logo, name, View details, tag) → amount → status note → CTA → Order details accordion (separator above, minimal rows). Status note: small coloured icon + grey title (13 Medium `#8a8a8a`) + "– date, time" (13 Medium, ink) on one line, message 12px below.
+- **CTAs:** Checkout and Activate DDPI = gold gradient 48px pill, SemiBold. Phone details: sticky bottom dock for the next step. Deal Sheet / FD Receipt = outline button inside the card. No UPI line.
+- **Early Sell / DDPI (Dishman):** in-card DDPI nudge per Figma 2028:4450 (white, `#fdf3d4` border, r25, 56px lock, 16/13 text, "Activate DDPI →" text link). Desktop panel shows only the Activate DDPI button + Cancel order. Phone uses the rail card per Figma 2028:4226 (43px lock, 13.65/12 text). Copy: "Activate DDPI for your Early Sell" / "Please complete DDPI soon for smooth execution of your Early Sell transaction."
+- **Section labels:** ONGOING / PAST, Inter 13 SemiBold caps, 0.7px tracking, `#A67C00`.
+- **Need Help card:** "Need Help?" + gold headset, "Questions about an order? Our team is here to help.", outlined Contact Us ↗ (2-line subtext).
+- **Type rule:** Inter only, no Bold anywhere — SemiBold max (font-synthesis rule removed so fallback fonts still render SemiBold).
+- **Logos:** real issuer logos from goldenpi.com (S3 `production.goldenpi.com/static/images/logos/`), embedded as data URIs so they render inside the artifact viewer.
+- **Renders:** `renders/my-orders/`. Screenshots shared in review: `references/screenshots/my-orders/1-5.png`.
+
+### Figma
+- New file **GoldenPi – My Orders (Desktop + Mobile)**: https://www.figma.com/design/vBdEM4P35DQzzL40R3q9rt (GPI - Design Team). Sections "Desktop – all cases" (8 screens) and "Mobile – all cases" (12 screens), auto-layout, local components (Order card / Desktop, Order card / Phone, logos, DDPI lock).
+- **Out of date vs HTML:** the Figma sync of the latest changes (two-line desktop card, tag colours/weights, status-note format, logos without outline, "Authorisation pending") was declined and is not applied yet.
+- Issuer logos other than Neogrowth are initial-tile placeholders in Figma ("Logo / …" components) — paste real logos once.
+
+### Open items
+- Run the Figma sync above when approved.
+- Confirm copy: "Questions about an order? Our team is here to help."
+- Dishman panel has no status note, so its order date/time is not shown in the panel.
 
 ## Decisions so far
 - Sign-in and security removed from User details; lives on its own **Security** page in the sidebar.
