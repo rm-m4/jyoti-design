@@ -1,40 +1,38 @@
 # CLAUDE.md
 
-GoldenPi design repo. Standalone HTML mockups that open in a browser, with no build, no framework and no package manager. Designs are iterated with Jyoti and Raman, and each change is checked against screenshots they share.
+GoldenPi design repo (bonds, bond IPOs, FDs; B2C web and app). Jyoti, the UI/UX designer, works out the problem and solution outside Claude, then uses Claude to build an HTML prototype, iterate on it, and hand it to engineering. She then designs the same thing in Figma. This is design work, not production code: no frameworks, no build step, no tests. Keep token use low.
 
-## Start every session here
-1. Read `README.md`. It is the project's memory: which file is latest for each workstream, decisions taken, rejected options, design tokens, Figma links and node IDs, and open items.
-2. If the task touches the profile, also read `designs/profile-v2/README.md`. For any phone-view change, read `designs/profile-v2/MOBILE-UI-REFERENCE.md` too.
-3. Open only the design file the task is about. The profile-v2 files are large (desktop ~170 KB, mobile ~260 KB), so search them for the right section and make targeted edits rather than reading the whole file.
+## Load only what the task needs
+1. Always: this file, plus `features/<name>/notes.md` (and `brief.md` if it exists) for the feature being worked on.
+2. Read `design-system/tokens.css` when building or restyling UI. Read `design-system/components.css` when you need component markup or styles.
+3. Read `design-system/README.md` only for design-system work (promoting a component, changing tokens, inventory).
+4. Don't read these unless asked: `README.md` (it's for people), `archive/`, other features, `design-system/fonts/`, `design-system/components.html`.
+5. Prototypes run 35–80 KB. Search for the section you need and edit it in place. Don't read whole files, and don't rewrite a file to change one part.
+6. Open a screenshot from `refs/` only when the user points to it, or when the task can't be done without it.
 
 ## Layout
-- `designs/` holds the deliverables. Edit these.
-- `references/source-html/` holds original files that were handed over. Read-only, never edit.
-- `references/screenshots/` holds screenshots shared in review, numbered in the order shared. Sub-folders exist per workstream (`profile-v2/`, `riskometer/`). Add new screenshots with the next number.
-- `renders/` holds PNGs of designs, made during the work.
+- `features/<name>/` holds `brief.md` (Jyoti's input), `prototype.html` (the one live file; profile has `-desktop` and `-mobile`), `notes.md` (state, decisions, open items, handoff) and `refs/` (screenshots, numbered in the order shared; give new ones the next number).
+- `features/_template/` holds starting files. A new feature is a copy of this folder.
+- `design-system/` holds `tokens.css` (canonical, from Sell Anytime), `components.css`, the `components.html` gallery, `README.md` (plan, inventory, migration table) and `CHANGELOG.md`.
+- `archive/` is read-only history. `tools/` has `build.py` (makes a self-contained HTML file in `dist/`) and `audit.py` (lists colours that aren't tokens).
 
-## Which file is latest
-| Workstream | File |
-|---|---|
-| Profile (desktop) | `designs/profile-v2/profile-desktop.html` |
-| Profile (mobile web) | `designs/profile-v2/profile-mobile.html` |
-| Credit Risk-o-Meter | `designs/credit-risk-o-meter.html` |
-| Sell Anytime | `designs/goldenpi-sell-anytime.html` |
-| Orders DDPI CTA | `designs/orders-ddpi.html` |
-| Reports & documents | `designs/reports-documents-figma.html` |
-
-Older or rejected files are kept for the record, and `README.md` says which those are. Don't build on them unless asked.
+## Design rules
+- New prototypes link `tokens.css` and `components.css` and use `var(--…)`. Use no raw hex values unless the design system has nothing that fits, and then point it out.
+- Phone and app prototypes set `data-platform="app"` on `<html>` and use bottom sheets instead of modals.
+- Inter only. Semibold (600) is the heaviest weight. Never use bold.
+- Never add new dividers. Only recolour the ones that already exist.
+- Every prototype has the prototype-controls panel (`.ctl`) listing the states from the brief: empty, error, edge cases. For KYC, cover every verification outcome.
+- Profile and Risk-o-Meter predate the tokens. Move them over only when asked, or when you're editing that part anyway (see the migration table in `design-system/README.md`).
+- Compliance copy (SEBI, CDSL, RBI) is never invented. Use placeholder copy and list it under "Compliance to confirm" in `notes.md`.
 
 ## Working rules
 - Phone-view requests change only the mobile file. Desktop requests change only the desktop file.
 - Don't create or change anything in Figma unless asked.
-- Share HTML files (as downloads or artifacts), not PNG screenshots. Don't run UI tests unless asked.
-- Never add new dividers. Only recolour the ones that already exist.
-- Use semibold (600), not bold. Inter is the font, and Satoshi (with an Inter fallback) is used only in `goldenpi-profile.html`. The mobile profile embeds Inter so it works offline. Keep it that way.
-- Reuse the tokens listed in `README.md` and the profile-v2 docs. Don't invent new colours, radii or type sizes.
-- Keep a file's current behaviour (scenario switchers, preview buttons, `?page=` params) when editing it.
+- Share HTML, not PNGs. To make a file to send, run `python3 tools/build.py <prototype>`. Don't run UI tests or take screenshots unless asked.
+- Work through feedback as a batch. Summarise what changed in a few lines, not the code.
+- Visual micro-polish (exact px or hex nudges) is fine when asked, but don't add unrequested restyling.
 
 ## After each change
-- Update the matching README (`README.md` or `designs/profile-v2/README.md`). Record what changed, any new decision or rejected option, and what is still open. This is how the next session picks up the work, so don't skip it.
-- If the user gives a new rule, add it to the working rules above as well.
-- Commit with a clear message and push. The container is temporary, so work that isn't pushed is lost.
+- Update `features/<name>/notes.md`. Rewrite "Current state" rather than appending to it, and add to Decisions, Rejected and Open as needed. If the user gives a new standing rule, add it here.
+- Design-system changes: update `tokens.css` / `components.css`, add a line to `design-system/CHANGELOG.md`, and update the inventory in `design-system/README.md`.
+- Commit and push. The container is temporary.

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<!-- Phone / app prototype: add data-platform="app" to <html>. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEATURE – GoldenPi</title>
+<link rel="stylesheet" href="../../design-system/fonts/inter.css">
+<link rel="stylesheet" href="../../design-system/tokens.css">
+<link rel="stylesheet" href="../../design-system/components.css">
+<style>
+/* Feature-only styles. Use tokens (var(--…)), not raw colours. Anything reused twice → propose it for design-system/. */
+.page{max-width:var(--page-max);margin:0 auto;padding:var(--s-8) var(--s-6)}
+[data-state]{display:none}
+</style>
+</head>
+<body>
+<main class="page">
+  <section data-state="default">
+    <h1>Page title</h1>
+  </section>
+  <section data-state="error">
+    <div class="banner err"><div class="bd"><h3>Something went wrong</h3></div></div>
+  </section>
+</main>
+
+<!-- Prototype controls: list every state from brief.md. Design-only, not for engineering. -->
+<details class="ctl"><summary>Prototype controls</summary><div class="body">
+  <label>State <select id="state">
+    <option value="default">Default</option>
+    <option value="error">Error</option>
+  </select></label>
+</div></details>
+
+<script>
+const show=s=>document.querySelectorAll('[data-state]').forEach(e=>e.style.display=e.dataset.state===s?'block':'none');
+const sel=document.getElementById('state');sel.onchange=()=>show(sel.value);show(sel.value);
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldenPi design system – components</title>
+<link rel="stylesheet" href="fonts/inter.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* gallery layout only */
+.wrap{max-width:1100px;margin:0 auto;padding:40px 24px 120px;display:grid;gap:28px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.sec{display:grid;gap:14px}
+.sec>h2 small{font-size:12px;font-weight:500;color:var(--sub);margin-left:8px}
+.demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.sw div{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:12px}
+.sw i{display:block;height:48px}.sw span{display:block;padding:8px 10px}
+.frame{max-width:var(--page-max);margin:0 auto;width:100%}
+[data-platform="app"] .wrap{max-width:430px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>GoldenPi design system</h1><p class="sub">Tokens: <code>tokens.css</code> · Styles: <code>components.css</code> · Status of each item: <code>README.md</code></p></div>
+    <div class="chips" role="group" aria-label="Platform">
+      <button class="chip on" data-p="web">Web</button>
+      <button class="chip" data-p="app">App / phone</button>
+    </div>
+  </div>
+
+  <section class="sec"><h2>Colour</h2>
+    <div class="sw" id="sw"></div>
+  </section>
+
+  <section class="sec"><h2>Type <small>Inter · 600 is the heaviest weight</small></h2>
+    <div class="card" style="display:grid;gap:8px">
+      <h1>H1 Page title</h1><h2>H2 Section</h2><h3>H3 Card title</h3>
+      <p>Body 14 — Your coupons and maturity payouts are credited here.</p>
+      <p class="cap">Caption 12 — Updated 2 min ago</p>
+      <p class="lbl">Section title (gold)</p>
+    </div>
+  </section>
+
+  <section class="sec"><h2>Buttons</h2>
+    <div class="demo">
+      <button class="btn g">Invest now</button>
+      <button class="btn o">View details</button>
+      <button class="btn k">Continue</button>
+      <button class="btn g sm">Sell</button>
+      <button class="btn g xs">Activate DDPI</button>
+      <button class="btn lnk">Download deal sheet</button>
+      <button class="btn g" disabled>Disabled</button>
+    </div>
+  </section>
+
+  <section class="sec"><h2>Status, tags, chips</h2>
+    <div class="demo">
+      <span class="st ok">Settled</span><span class="st amb">Awaiting authorisation</span><span class="st err">Failed</span>
+      <span class="tag">Sell anytime</span><span class="tag gold">New IPO</span>
+    </div>
+    <div class="chips"><button class="chip on">All</button><button class="chip">Bonds</button><button class="chip">FDs</button><button class="chip">IPOs</button></div>
+  </section>
+
+  <section class="sec"><h2>Form fields <small>KYC, bank, nominee</small></h2>
+    <div class="card frame" style="display:grid;gap:16px;max-width:460px">
+      <div class="field"><label for="pan">PAN</label><input id="pan" class="in" value="ABCDE1234F"><span class="hint">As printed on your PAN card</span></div>
+      <div class="field"><label for="ifsc">IFSC</label><input id="ifsc" class="in err" value="HDFC00"><span class="hint err">Enter an 11-character IFSC</span></div>
+      <div><p class="cap" style="text-align:center;margin-bottom:12px">Enter the 6-digit OTP sent to +91 98XXXXXX21</p>
+        <div class="otp"><input maxlength="1" value="4"><input maxlength="1" value="7"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div></div>
+      <button class="btn g f">Verify</button>
+    </div>
+  </section>
+
+  <section class="sec"><h2>Banner</h2>
+    <div class="banner"><div class="bd"><h3>Sell your bonds anytime, in one tap</h3><p class="sub">Activate DDPI once to skip authorising each sale.</p></div><button class="btn g sm">Activate DDPI</button></div>
+    <div class="banner err"><div class="bd"><h3>Bank verification failed</h3><p class="sub">The name on the account doesn't match your PAN.</p></div><button class="btn o sm">Try another bank</button></div>
+  </section>
+
+  <section class="sec"><h2>Card + list rows</h2>
+    <div class="card">
+      <p class="lbl" style="margin-bottom:8px">Reports &amp; documents</p>
+      <a class="row"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>Capital gains statement</a>
+      <a class="row"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>Holdings statement</a>
+    </div>
+  </section>
+
+  <section class="sec"><h2>Stepper <small>onboarding / KYC / setup flows</small></h2>
+    <div class="card">
+      <div class="step done"><span class="n">✓</span><div><h3>PAN verified</h3><p class="cap">ABCDE1234F</p></div></div>
+      <div class="step on"><span class="n">2</span><div><h3>Aadhaar e-KYC</h3><p class="cap">OTP to your Aadhaar-linked mobile</p></div></div>
+      <div class="step lk"><span class="n">3</span><div><h3>Bank account</h3><p class="cap">Unlocks after e-KYC</p></div></div>
+    </div>
+  </section>
+
+  <section class="sec"><h2>Overlays <small>web = modal, app = bottom sheet</small></h2>
+    <div class="demo"><button class="btn o" id="openO">Open overlay</button></div>
+  </section>
+</div>
+
+<div class="scrim" id="ov" hidden><div class="modal" id="ovBox"><h2>Confirm sale</h2><p class="sub" style="margin:8px 0 20px">You're selling 10 units at ₹1,02,450.</p><button class="btn g f" id="closeO">Done</button></div></div>
+
+<details class="ctl"><summary>Prototype controls</summary><div class="body">
+  <label>Example state <select><option>Default</option><option>Error</option><option>Empty</option></select></label>
+  <p class="cap">Every prototype gets this panel for its states. Design-only.</p>
+</div></details>
+
+<script>
+const sw=[['--bg','Page'],['--card','Card'],['--ink','Ink'],['--ink-soft','Ink soft'],['--sub','Sub'],['--muted','Muted'],['--line','Line'],['--tint','Tint'],['--black','Black'],['--gold','Gold'],['--gold-ink','Gold ink'],['--gold-lt','Gold light'],['--grad','Gold gradient'],['--ok-ink','OK'],['--amb-ink','Amber'],['--err-ink','Error'],['--mint','Mint']];
+const cs=getComputedStyle(document.documentElement);
+document.getElementById('sw').innerHTML=sw.map(([v,n])=>`<div><i style="background:var(${v})"></i><span><b>${n}</b><br><code>${v}</code><br>${cs.getPropertyValue(v).trim().slice(0,22)}</span></div>`).join('');
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));
+  b.dataset.p==='app'?document.documentElement.setAttribute('data-platform','app'):document.documentElement.removeAttribute('data-platform')});
+const ov=document.getElementById('ov'),box=document.getElementById('ovBox');
+document.getElementById('openO').onclick=()=>{const app=document.documentElement.dataset.platform==='app';ov.classList.toggle('bottom',app);box.className=app?'sheet':'modal';ov.hidden=false};
+document.getElementById('closeO').onclick=()=>ov.hidden=true;
+ov.onclick=e=>{if(e.target===ov)ov.hidden=true};
+</script>
+</body>
+</html>
