@@ -22,7 +22,7 @@ GoldenPi design repo (bonds, bond IPOs, FDs; B2C web and app). Jyoti, the UI/UX 
 - Inter only. Semibold (600) is the heaviest weight. Never use bold.
 - Never add new dividers. Only recolour the ones that already exist.
 - Every prototype has the prototype-controls panel (`.ctl`) listing the states from the brief: empty, error, edge cases. For KYC, cover every verification outcome.
-- Profile and Risk-o-Meter predate the tokens. Move them over only when asked, or when you're editing that part anyway (see the migration table in `design-system/README.md`).
+- Profile, Risk-o-Meter and My Orders predate the tokens. Move them over only when asked, or when you're editing that part anyway (see the migration table in `design-system/README.md`).
 - Compliance copy (SEBI, CDSL, RBI) is never invented. Use placeholder copy and list it under "Compliance to confirm" in `notes.md`.
 
 ## Working rules

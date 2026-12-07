@@ -36,13 +36,15 @@ def build(src):
 
     html = re.sub(r'<link\s+rel="stylesheet"\s+href="([^"]+)"\s*/?>', css_link, html)
 
+    # Any quoted local image path (src="…", url('…'), or a string in a script) becomes a data URI.
     def img(m):
-        attr, ref = m.group(1), m.group(2)
-        if not is_local(ref):
+        q, ref = m.group(1), m.group(2)
+        path = (base / ref).resolve()
+        if not is_local(ref) or not path.is_file():
             return m.group(0)
-        return f'{attr}="{data_uri((base / ref).resolve())}"'
+        return f"{q}{data_uri(path)}{q}"
 
-    html = re.sub(r'(src|href)="([^"]+\.(?:png|jpe?g|webp|svg|gif))"', img, html)
+    html = re.sub(r'(["\'])([^"\'\s<>]+\.(?:png|jpe?g|webp|svg|gif))\1', img, html)
 
     missing = [r for r in re.findall(r'(?:src|href)="([^"]+)"', html) if is_local(r) and "${" not in r and not r.startswith("javascript")]
     DIST.mkdir(exist_ok=True)

@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldenPi My Orders</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Tokens taken from "8 Oct- Portfolio" > Active Holdings. Layout: 870px list + 360px rail, same as the portfolio page. */
+:root {
+  --page: #f7f5f2;
+  --surface: #ffffff;
+  --ink: #322811;
+  --ink-soft: #514834;
+  --gold-text: #a67c00;
+  --gold-gradient: linear-gradient(90deg, #fdf2d0 0%, #e6b325 50%, #b38600 100%);
+  --line: #e7e3d9;
+  --line-gold: #fdf3d4;
+  --green: #00b256;
+  --nav: #050505;
+  --shadow: 0 2px 2px rgba(0, 0, 0, .02);
+  --display: "Inter", system-ui, sans-serif;
+  --ui: "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--display); font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, a:focus-visible, .row:focus-visible { outline: 2px solid #b38600; outline-offset: 2px; }
+a { color: inherit; text-decoration: none; }
+
+/* Navbar */
+.nav { background: var(--nav); height: 69px; padding: 0 140px; display: flex; align-items: center; justify-content: space-between; font-family: var(--ui); position: relative; }
+.nav-left, .nav-right, .nav-actions { display: flex; align-items: center; }
+.nav-left { gap: 28px; }
+.nav-right { gap: 28px; flex: 1; justify-content: flex-end; }
+.nav-links { display: flex; gap: 2px; }
+.nav-links a { padding: 0 14px; font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .6); line-height: 69px; white-space: nowrap; }
+.nav-links a:hover { color: #fff; }
+.search { width: 363px; height: 42px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 999px; background: rgba(255, 255, 255, .02); display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 13.5px; color: rgba(255, 255, 255, .6); }
+.nav-actions { gap: 10px; }
+.pill-btn { height: 40px; min-width: 40px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 999px; background: rgba(255, 255, 255, .02); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; color: #fff; font-size: 14px; font-weight: 600; }
+.pill-btn.wide { padding: 0 16px; position: relative; }
+.pill-btn.wide::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -15px; height: 3px; border-radius: 3px; background: var(--gold-gradient); filter: blur(1px); }
+.avatar-in { width: 40px; height: 40px; border-radius: 999px; background: rgba(212, 175, 55, .1); border: 1px solid rgba(212, 175, 55, .4); color: #e9cf7a; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.mobile-bar { display: none; background: var(--nav); height: 64px; padding: 0 16px; align-items: center; justify-content: space-between; }
+.mb-actions { display: flex; align-items: center; gap: 10px; }
+.mb-btn { position: relative; width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .02); display: flex; align-items: center; justify-content: center; }
+.mb-dot { position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 2px var(--nav); }
+.circle { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line-gold); display: flex; align-items: center; justify-content: center; }
+
+
+/* Page layout: short order list on the left, selected order's details on the right */
+/* 1200px content width, navbar aligned to it */
+.nav { padding: 0 max(24px, calc((100% - 1200px) / 2)); }
+.page { max-width: 1200px; margin: 0 auto; padding: 32px 0 64px; }
+.content { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.orders-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 30px; align-items: start; }
+.main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.detail-rail { min-width: 0; }
+.right-col { position: sticky; top: 20px; min-width: 0; }
+
+.crumb { font-size: 14px; font-weight: 600; color: var(--muted, #8a8372); margin-bottom: -10px; }
+.crumb a { color: inherit; }
+.crumb a:hover { color: var(--ink); }
+.head { display: flex; gap: 12px; align-items: center; }
+.back { width: 40px; height: 40px; border-radius: 999px; background: var(--surface); display: flex; align-items: center; justify-content: center; flex: none; }
+.head h1 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+.sub { margin: 4px 0 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--muted, #8a8372); }
+
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid #fdf2d0; border-radius: 999px; box-shadow: var(--shadow); width: fit-content; }
+.tab { height: 36px; padding: 0 28px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.tab:hover { background: var(--page); }
+.tab[aria-selected="true"] { background: var(--gold-gradient); color: #000; }
+
+.tabs-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; }
+.group { display: flex; flex-direction: column; gap: 16px; }
+.group h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--gold-text); }
+.none { background: var(--surface); border: 1px dashed var(--line); border-radius: 20px; padding: 24px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+
+/* Order row */
+.row { position: relative; display: flex; align-items: center; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 22px 24px; cursor: pointer; }
+.row[data-tone="bad"] { --tone: #c8372d; }
+.row[data-tone="wait"] { --tone: #b38600; }
+.row[data-tone="good"] { --tone: #00a14f; }
+.row { overflow: hidden; }
+.row.selected { background: #fffdf5; border-color: #e6b325; }
+.mark { width: 48px; height: 48px; flex: none; border-radius: 12px; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--ui); font-size: 9px; font-weight: 600; letter-spacing: .02em; text-align: center; }
+.mark.has-logo { background: var(--logo-bg, #fff); border: 1px solid var(--line); padding: 5px; overflow: hidden; }
+.mark.no-logo { background: #fffaf0; border-color: var(--line-gold); color: #a67c00; font-family: var(--display); font-size: 18px; font-weight: 600; }
+.mark.no-logo::after { content: attr(data-initial); }
+.mark.has-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.row-text { flex: 1; min-width: 0; text-align: left; }
+.row-text h3 { margin: 0 0 4px; font-size: 16px; line-height: 22px; font-weight: 600; }
+.row-meta { margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-soft); }
+.buy { color: #008a43; font-weight: 600; }
+.row-status { display: inline-block; margin-top: 12px; }
+.row-right { flex: none; text-align: right; }
+.row-amount { margin-bottom: 4px; font-size: 18px; line-height: 24px; font-weight: 600; white-space: nowrap; }
+.row .row-meta { white-space: nowrap; color: #7a7262; }
+.chip, .row-status span { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.chip.tone-bad, .row-status .tone-bad { background: #fdeeec; color: #b8382e; }
+.chip.tone-wait, .row-status .tone-wait { background: #fdf6e3; color: #a67c00; }
+.chip.tone-good, .row-status .tone-good { background: #e9f6ee; color: #1e7a45; }
+.tone-bad { color: #c8372d; }
+.tone-wait { color: #a67c00; }
+.tone-good { color: #008a43; }
+
+/* Order details */
+.detail { background: var(--surface); border: 1px solid var(--line-gold); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+.detail-top { padding: 20px; background: linear-gradient(135deg, #fffaf0, #fdf2d0); border-bottom: 1px solid var(--line-gold); }
+.bond { display: flex; gap: 12px; align-items: center; }
+.bond .chip { margin-left: auto; flex: none; align-self: flex-start; }
+.amount-block { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed #ead9a0; }
+.amount-label { display: block; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.bond-text { min-width: 0; flex: 1; }
+.bond-text h3 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+.view-link { flex: none; white-space: nowrap; color: var(--gold-text); font-size: 14px; line-height: 20px; font-weight: 600; }
+.view-link:hover { text-decoration: underline; }
+.detail-top .mark { width: 56px; height: 56px; padding: 4px; }
+.detail-amount { font-size: 28px; line-height: 36px; font-weight: 600; white-space: nowrap; }
+.detail-meta { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-soft); }
+.detail-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.status { display: flex; gap: 12px; align-items: center; }
+.status-icon { width: 36px; height: 36px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.status-icon.tone-bad { background: #c8372d; }
+.status-icon.tone-wait { background: var(--gold-gradient); }
+.status-icon.tone-good { background: #00a14f; }
+.status span { display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-soft); }
+.status strong { display: block; font-size: 15px; line-height: 22px; font-weight: 600; }
+.status-wrap { display: flex; flex-direction: column; }
+.status-wrap .status-line { width: 1px; height: 12px; margin-left: 18px; background: var(--line); }
+.note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--page); font-size: 13px; line-height: 19px; font-weight: 600; color: var(--ink-soft); }
+.pay-now { width: 100%; height: 48px; border-radius: 999px; background: linear-gradient(100deg, #fdf2d0 0%, #e6b325 50%, #b38600 100%); color: var(--ink); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pay-now:hover { filter: brightness(.97); }
+.pay-outline { width: 100%; height: 44px; border-radius: 999px; border: 1px solid #f0dfa6; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pay-outline:hover { background: #fffaf0; }
+.upi-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.upi-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 8px; border-radius: 100px; background: #eff8f2; color: #1e8e4e; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.upi-chip img { width: 28px; height: 10px; display: block; }
+.more { border-top: 1px solid var(--line); }
+.more summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.more summary::-webkit-details-marker { display: none; }
+.more summary svg { transition: transform .15s; }
+.more[open] summary svg { transform: rotate(180deg); }
+.more dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; line-height: 18px; }
+.more dt { color: var(--ink-soft); font-weight: 600; }
+.more dd { margin: 0; text-align: right; font-weight: 600; }
+
+/* Order details, kept minimal */
+.detail { padding: 24px; display: flex; flex-direction: column; gap: 0; }
+.d-head { display: flex; align-items: center; gap: 12px; }
+.d-head .chip { margin-left: auto; align-self: flex-start; flex: none; }
+.d-head .bond-text h3 { font-size: 16px; line-height: 22px; }
+.d-head .view-link { margin-top: 2px; font-size: 13px; line-height: 18px; }
+.d-amount { margin-top: 24px; font-size: 28px; line-height: 36px; font-weight: 600; }
+.d-meta { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-soft); }
+.d-status { margin: 20px 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.d-status-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink-soft); }
+.d-status-top span { white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.d-status strong { font-size: 14px; font-weight: 600; }
+.d-status p { margin: 6px 0 0; font-size: 13px; line-height: 19px; font-weight: 600; color: var(--ink-soft); }
+.dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; }
+.dot.tone-bad { background: #c8372d; }
+.dot.tone-wait { background: #e6b325; }
+.dot.tone-good { background: #00a14f; }
+.upi-line { margin-top: 10px; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.detail .more { margin-top: 20px; }
+.detail .more summary { padding-top: 16px; font-size: 13px; }
+
+/* Clean surfaces: white cards with no borders or shadows; only the selected order is outlined */
+.row { border: 1px solid transparent; box-shadow: none; border-radius: 24px; }
+.row.selected { background: #fffdf5; border-color: #e6b325; }
+.detail { border: 0; box-shadow: none; border-radius: 24px; }
+.tabs { border: 0; box-shadow: none; }
+.none { border: 0; border-radius: 24px; }
+.back { border: 0; }
+
+/* One lighter colour for all supporting text */
+:root { --muted: #8a8372; }
+.row .row-meta, .d-meta, .d-status p, .d-status-top span, .upi-line { color: var(--muted); }
+
+/* Panel header: logo tile matches the two text lines beside it */
+.d-head { gap: 12px; }
+.d-head .mark { width: 44px; height: 44px; border-radius: 12px; padding: 4px; }
+.d-head .mark.no-logo { font-size: 16px; }
+.d-head .bond-text h3 { font-size: 16px; line-height: 22px; }
+.d-head .view-link { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 600; }
+
+/* Status: one calm grouped block; colour stays in the status pill above */
+.d-status { margin: 20px 0; padding: 14px 16px; border: 0; border-radius: 14px; background: #f7f5f2; }
+.d-status-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.d-status strong { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.d-status-date { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.d-status p { margin: 6px 0 0; }
+
+/* Order details: quiet heading row, fields in a soft box with hairline rows */
+.detail .more { margin-top: 20px; border-top: 1px solid #f0ece3; }
+.detail .more summary { padding: 16px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.more-icon { width: 28px; height: 28px; border-radius: 50%; background: #f7f5f2; display: flex; align-items: center; justify-content: center; transition: transform .15s; }
+.more-icon svg { width: 16px; height: 16px; }
+.detail .more summary svg { transition: none; transform: none; }
+.detail .more[open] .more-icon { transform: rotate(180deg); }
+.detail .more dl { margin: 12px 0 0; padding: 4px 14px; border-radius: 14px; background: #f7f5f2; display: grid; grid-template-columns: auto 1fr; gap: 0; }
+.detail .more dt, .detail .more dd { padding: 10px 0; font-size: 13px; line-height: 18px; border-top: 1px solid #efe9dc; }
+.detail .more dt:first-of-type, .detail .more dd:first-of-type { border-top: 0; }
+.detail .more dt { color: var(--muted); font-weight: 600; }
+.detail .more dd { margin: 0; text-align: right; color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .more-icon { transition: none; } }
+
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } .row:hover { transform: none; } }
+@media (hover: none) { .row:hover { transform: none; box-shadow: none; } }
+
+/* Section labels */
+.group > h2 { font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gold-text); }
+
+html { background: #f7f5f2; }
+
+.content.orders-grid { display: grid; gap: 30px; }
+.left { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+
+/* Phone: tapping an order opens its own details page (my-orders.html?order=ID) */
+.detail-page { display: none; }
+body.detail-view .tabs-row, body.detail-view .main { display: none; }
+body.detail-view .detail-page { display: block; }
+
+/* Phone details page: Checkout pinned to the bottom of the screen */
+.pay-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); box-shadow: 0 -8px 24px rgba(50, 40, 17, .08); }
+.pay-dock .upi-line { margin-top: 8px; }
+body.has-dock .page { padding-bottom: 140px; }
+body.has-dock .detail-page .pay-now, body.has-dock .detail-page .upi-line { display: none; }
+
+/* Phone Order details page */
+body.detail-view .detail-page { display: flex; flex-direction: column; gap: 12px; }
+.dp-card { background: var(--surface); border-radius: 24px; padding: 20px; }
+.dp-head { display: flex; align-items: center; gap: 12px; }
+.dp-head .mark { width: 44px; height: 44px; border-radius: 12px; padding: 4px; }
+.dp-head .mark.no-logo { font-size: 16px; }
+.dp-head-text { flex: 1; min-width: 0; }
+.dp-head .chip { align-self: flex-start; flex: none; }
+.dp-name { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+.dp-link { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--gold-text); }
+.dp-amount { margin-top: 20px; font-size: 28px; line-height: 36px; font-weight: 600; }
+.dp-meta { margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); }
+.dp-status-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.dp-status-head strong { font-size: 15px; line-height: 22px; font-weight: 600; }
+.dp-status-head span { font-size: 12px; line-height: 18px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dp-note { margin: 6px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted); }
+.dp-title { margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 600; }
+.dp-list { margin: 0; display: grid; grid-template-columns: auto 1fr; }
+.dp-list dt, .dp-list dd { padding: 12px 0; font-size: 14px; line-height: 20px; border-top: 1px solid #f0ece3; }
+.dp-list dt:first-of-type, .dp-list dd:first-of-type { border-top: 0; }
+.dp-list dt { font-weight: 600; color: var(--muted); }
+.dp-list dd { margin: 0; text-align: right; font-weight: 600; }
+.dp-action { margin-top: 4px; }
+body.detail-view .head h1 { font-size: 16px; line-height: 22px; }
+
+.head .back { display: none; }
+body.detail-view .head .back { display: flex; }
+@media (max-width: 720px) { .group > h2 { font-size: 16px; line-height: 22px; } }
+
+/* "View details" stays a quiet secondary link under the bond name */
+.view-link, .d-head .view-link, .dp-link { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 600; }
+
+/* Large amounts: letter spacing 0 */
+.d-amount, .dp-amount { letter-spacing: 0; }
+
+/* Need Help banner */
+.help-banner { margin-top: 20px; background: var(--surface); border-radius: 24px; padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.help-text { min-width: 0; }
+.help-text h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--ink); }
+.help-text p { margin: 6px 0 20px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink-soft); }
+.help-btn { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 24px; border: 1px solid #e6c766; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.help-btn:hover { background: #fffaf0; }
+.help-banner img { flex: none; width: 156px; height: auto; display: block; }
+body.detail-view .help-banner { display: none; }
+/* In the 400px right column the banner uses the compact layout */
+.right-col .help-banner { padding: 24px; gap: 8px; align-items: center; }
+.right-col .help-text h2 { font-size: 16px; line-height: 22px; }
+.right-col .help-text p { margin: 8px 0 18px; font-size: 14px; line-height: 22px; color: var(--muted); }
+.right-col .help-btn { height: 44px; padding: 0 22px; font-size: 15px; }
+.right-col .help-banner img { width: 112px; }
+.help-q { display: none; }
+@media (max-width: 720px) {
+  .help-q { display: inline; }
+  .help-banner { margin-top: 24px; padding: 24px 20px; gap: 8px; align-items: center; }
+  .help-text h2 { font-size: 16px; line-height: 22px; }
+  .help-text p { margin: 8px 0 18px; font-size: 14px; line-height: 22px; color: var(--muted); }
+  .help-btn { height: 44px; padding: 0 24px; font-size: 15px; }
+  .help-banner img { width: 112px; }
+}
+
+/* Order details row: label and a smaller arrow button centred on one line */
+.detail .more summary { display: flex; align-items: center; justify-content: space-between; min-height: 24px; padding: 16px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.more-icon { width: 24px; height: 24px; }
+.more-icon svg { width: 14px; height: 14px; }
+
+/* Phone Order details: the same tap-to-open row as desktop */
+.dp-more summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 24px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.dp-more summary::-webkit-details-marker { display: none; }
+.dp-more[open] .more-icon { transform: rotate(180deg); }
+.dp-more .dp-list { margin-top: 10px; }
+
+/* Phone: details open in a bottom sheet */
+.sheet { width: 100vw; max-width: none; max-height: 90vh; margin: auto 0 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: var(--surface); color: var(--ink); overflow: auto; font-family: var(--display); }
+.sheet::backdrop { background: rgba(0, 0, 0, .46); }
+.sheet .detail { border: 0; border-radius: 0; box-shadow: none; }
+.sheet .detail { padding-top: 64px; }
+.sheet-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 999px; background: var(--surface); display: flex; align-items: center; justify-content: center; z-index: 1; }
+
+.bond-pad { padding: 20px; }
+.bond-pad h2 { margin: 0 44px 2px 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+.bond-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 16px; }
+.bond-grid span { display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-soft); }
+.bond-grid strong { display: block; font-size: 15px; line-height: 22px; font-weight: 600; }
+@media (min-width: 721px) { .bond-sheet { width: 480px; margin: auto; border-radius: 22px; } }
+
+@media (max-width: 1320px) {
+  .search { width: auto; flex: 1; max-width: 363px; }
+  .page { padding-inline: 24px; max-width: none; }
+  .orders-grid { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+@media (max-width: 1040px) {
+  .nav-links { display: none; }
+  .orders-grid { grid-template-columns: minmax(0, 1fr); }
+  .detail-rail { display: none; }
+}
+/* Cleaner, clickable surfaces: hairline outline + soft lift on every card; the selected order gets a full gold outline */
+.row { border: 1px solid #efe9dc; box-shadow: 0 4px 16px rgba(50, 40, 17, .04); }
+.row.selected { border: 1.5px solid #e6b325; box-shadow: 0 8px 24px rgba(50, 40, 17, .08); }
+.tabs { border: 1px solid #efe9dc; box-shadow: 0 2px 8px rgba(50, 40, 17, .04); }
+.detail, .right-col .help-banner { border: 1px solid #efe9dc; box-shadow: 0 4px 16px rgba(50, 40, 17, .04); }
+/* Name leads, link stays secondary: lighter weight, a step smaller, a touch more air */
+.d-head .bond-text h3 { line-height: 22px; }
+.d-head .view-link { margin-top: 3px; font-size: 12px; line-height: 16px; font-weight: 600; }
+/* Order details reads as a tappable tile */
+.detail .more { margin-top: 16px; border-top: 0; }
+.detail .more summary { padding: 14px 12px 14px 16px; background: #faf8f4; border: 1px solid #efe9dc; border-radius: 14px; transition: background .15s; }
+.detail .more summary:hover { background: #f5f1e8; }
+.detail .more .more-icon { background: #fff; border: 1px solid #efe9dc; }
+
+@media (max-width: 720px) {
+  .nav { display: none; }
+  .mobile-bar { display: flex; }
+  .page { padding: 16px 16px 48px; }
+  .head h1 { font-size: 16px; line-height: 22px; }
+  .sub { display: none; }
+  .tab { padding: 0 24px; }
+  /* Card modelled on the app's order card: name/amount, details/date, divider, status */
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name amount" "meta date" "line line" "status status"; column-gap: 12px; row-gap: 2px; align-items: center; padding: 16px; }
+  .row::before { content: ""; grid-area: line; height: 1px; margin: 12px 0; background: var(--line); }
+  .row > .mark { display: none; }
+  .row-text, .row-right { display: contents; }
+  .row-text h3 { grid-area: name; margin: 0; font-size: 14px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-text .row-meta { grid-area: meta; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-amount { grid-area: amount; margin: 0; text-align: right; font-size: 16px; line-height: 20px; }
+  .row-right .row-meta { grid-area: date; text-align: right; font-size: 11px; line-height: 16px; }
+  .row-status { grid-area: status; margin: 0; justify-self: start; }
+  .row-status span { padding: 3px 12px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .more summary svg { transition: none; } }
+/* GoldenPi V2 design system: Inter, #F7F5F2 page, white r20 cards, #F3EFE8 selection, system pills and buttons */
+:root { --page: #f7f5f2; --ink: #322811; --muted: #6b665c; --soft: #585858; --sel: #f3efe8; --display: "Inter", system-ui, sans-serif; --ui: "Inter", system-ui, sans-serif; }
+html, body { background: var(--page); }
+body, button, input { font-family: "Inter", system-ui, sans-serif; }
+.crumbs { max-width: 1200px; margin: 0 auto 20px; display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: #666; }
+.crumbs a { color: inherit; text-decoration: none; }
+.crumbs a:hover { color: var(--ink); }
+.crumbs [aria-current] { color: var(--ink); }
+.row, .row.selected, .detail, .right-col .help-banner, .tabs { border: 0; box-shadow: none; }
+.row:hover { transform: none; box-shadow: none; }
+.head { flex-wrap: wrap; row-gap: 0; }
+.page-desc { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted); }
+
+/* Tabs: list-item style, selected gets the beige fill */
+.tabs { background: transparent; padding: 0; gap: 8px; }
+.tab { height: 40px; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--soft); }
+.tab:hover { background: #faf8f4; }
+.tab[aria-selected="true"] { background: var(--sel); color: var(--ink); font-weight: 600; }
+
+/* Section labels and rows */
+.group > h2 { color: var(--ink); font-size: 15px; line-height: 22px; font-weight: 600; }
+.row-text h3 { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
+.row .row-meta, .row-right .row-meta { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); }
+.row-right .row-meta { font-size: 12px; }
+.row-amount { font-size: 15px; line-height: 22px; font-weight: 600; }
+
+/* System pills: success, neutral, danger */
+.row-status span, .chip { padding: 3px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 600; }
+.row-status .tone-good, .chip.tone-good { background: #e8f7ee; color: #0a7a3d; }
+.row-status .tone-wait, .chip.tone-wait { background: var(--sel); color: #514834; }
+.row-status .tone-bad, .chip.tone-bad { background: #fdeeec; color: #b8382e; }
+
+/* Details panel */
+.detail { border-radius: 20px; padding: 28px; }
+.d-head .bond-text h3 { font-size: 15px; font-weight: 600; }
+.d-amount { margin-top: 24px; font-size: 24px; line-height: 32px; font-weight: 600; }
+.d-meta { font-size: 13px; font-weight: 600; color: var(--muted); }
+.d-status { border-radius: 12px; background: var(--page); }
+.pay-now { height: 44px; background: #1f1a10; color: #fff; font-size: 14px; font-weight: 600; }
+.pay-now svg { stroke: #fff; }
+.pay-now:hover { background: #322811; }
+.upi-line { font-size: 12px; color: var(--muted); }
+.detail .more { margin-top: 16px; border-top: 1px solid #f0ece3; }
+.detail .more summary { padding: 16px 0 0; background: none; border: 0; font-size: 15px; font-weight: 600; color: var(--soft); }
+.detail .more summary:hover { color: var(--ink); }
+.detail .more .more-icon { background: none; border: 0; }
+.detail .more dl { background: var(--page); border-radius: 12px; }
+
+/* Need help: white card, secondary button */
+.right-col .help-banner { border-radius: 20px; }
+.help-text h2 { font-size: 15px; font-weight: 600; }
+.right-col .help-text p { font-size: 14px; font-weight: 600; color: var(--muted); }
+.help-btn, .right-col .help-btn { height: 44px; padding: 0 22px; border: 1px solid #d8b75a; background: #fff; font-size: 14px; font-weight: 600; }
+
+/* Subtext is always Regular */
+.page-desc, .row .row-meta, .row-right .row-meta, .d-meta, .d-status p, .d-status-date, .upi-line, .help-text p, .right-col .help-text p, .crumbs, .detail .more dt, .dp-meta, .dp-note, .dp-status-head span, .dp-list dt, .view-link, .d-head .view-link, .dp-link { font-weight: 400; }
+.crumbs [aria-current] { font-weight: 600; }
+/* Minimal: status reads as plain text under a hairline, no grey box; phone cards lose the inner divider */
+.d-status { background: none; border-radius: 0; padding: 16px 0 0; margin: 20px 0; border-top: 1px solid #f0ece3; }
+/* Selection pill: white track with a gold hairline, gold-gradient active pill, title case */
+.tabs { background: #fff; border: 1px solid #fdf2d0; border-radius: 999px; padding: 4px; gap: 4px; box-shadow: 0 2px 2px rgba(0, 0, 0, .02); }
+.tab { height: 36px; padding: 0 24px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #514834; }
+.tab:hover { background: #faf8f4; }
+.tab[aria-selected="true"] { background: linear-gradient(90deg, #fdf2d0 0%, #e6b325 50%, #b38600 100%); color: #322811; font-weight: 600; }
+/* Phone order card as in the V2 mobile reference: divider, then a roomier pill */
+@media (max-width: 720px) {
+  .row-status span { padding: 4px 12px; font-size: 12px; line-height: 16px; }
+  .row-status .tone-wait { background: #fdf6e3; color: #a67c00; }
+}
+/* Right column: one rhythm (24px between blocks), one divider, nothing boxed */
+.right-col { gap: 16px; }
+.detail { padding: 28px; }
+.d-head { align-items: center; }
+.d-amount { margin-top: 28px; }
+.d-meta { margin-top: 4px; }
+.d-status { margin: 24px 0 0; padding: 0; border: 0; background: none; }
+.d-status-head { align-items: baseline; }
+.d-status strong { font-size: 14px; line-height: 20px; font-weight: 600; }
+.d-status p { margin-top: 4px; line-height: 20px; }
+.pay-now { margin-top: 24px; }
+.upi-line { margin-top: 10px; }
+.detail .more { margin-top: 24px; padding-top: 0; border-top: 1px solid #f0ece3; }
+.detail .more summary { padding: 18px 0 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.right-col .help-banner { margin-top: 16px; padding: 28px; gap: 16px; align-items: center; }
+.right-col .help-text p { margin: 6px 0 20px; line-height: 20px; }
+.right-col .help-banner img { width: 88px; }
+/* Less to read in the panel: the date already sits on the order row, the UPI note is dropped */
+.detail .d-status-date, .detail .upi-line { display: none; }
+.detail .d-status p { color: var(--muted); }
+/* Status as a soft callout: tone-tinted, small icon, title + note together */
+.detail .d-status { display: grid; grid-template-columns: 20px 1fr; column-gap: 12px; margin-top: 24px; padding: 14px 16px; border-radius: 12px; background: #f7f5f2; }
+.detail .d-status::before { content: "i"; grid-row: 1 / span 2; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; font-style: normal; color: #fff; background: #8a8372; }
+.detail .d-status-head, .detail .d-status p { grid-column: 2; }
+.detail .d-status p { margin-top: 2px; font-size: 13px; line-height: 18px; }
+.detail:has(.chip.tone-bad) .d-status { background: #fdf5f4; }
+.detail:has(.chip.tone-bad) .d-status::before { content: "!"; background: #d0453a; }
+.detail:has(.chip.tone-wait) .d-status { background: #fbf8f1; }
+.detail:has(.chip.tone-wait) .d-status::before { background: #b38600; }
+.detail:has(.chip.tone-good) .d-status { background: #f2faf5; }
+.detail:has(.chip.tone-good) .d-status::before { content: "✓"; background: #0a7a3d; }
+@media (min-width: 1041px) {
+  .left { align-self: start; background: #fff; border-radius: 20px; padding: 28px 32px; gap: 24px; }
+  .head h1 { font-size: 22px; line-height: 30px; font-weight: 600; }
+  .row { background: transparent; border-radius: 12px; padding: 14px 16px; transition: background .15s; }
+  .row:hover { background: #faf8f4; }
+  .row::before { display: none; }
+  /* Rows separated by hairlines; the selected order gets a thin gold outline on a warm white */
+  .row { border-radius: 0; border-bottom: 1px solid #f0ece3; }
+  .row:last-child, .row:has(+ .row.selected) { border-bottom-color: transparent; }
+  .row:hover { background: #fcfbf9; }
+  .row.selected { background: #fffcf3; border-radius: 12px; border-bottom-color: transparent; box-shadow: inset 0 0 0 1px #e6b325; }
+  .row .mark { width: 40px; height: 40px; border-radius: 10px; }
+}
+@media (max-width: 720px) { .crumbs, .page-desc { display: none; } .dp-card { border-radius: 20px; } }
+/* Phone, as in the V2 profile screens: one white page card, header with a hairline under it, rows as a flat list */
+@media (max-width: 720px) {
+  .left { background: #fff; border-radius: 20px; padding: 16px 16px 4px; gap: 16px; }
+  .head { padding-bottom: 14px; border-bottom: 1px solid #f0ece3; }
+  .head h1 { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
+  .group > h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .row, .row.selected { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 14px 0; border-bottom: 1px solid #f0ece3; }
+  .row:last-child { border-bottom: 0; }
+  .row::before { display: none; }
+  .row-status { margin-top: 8px; }
+  .help-banner { border-radius: 20px; }
+  /* Details page: the same page card, sections split by hairlines instead of separate cards */
+  body.detail-view .detail-page { gap: 0; }
+  .dp-card { background: none; border-radius: 0; padding: 16px 0; border-top: 1px solid #f0ece3; }
+  .dp-card:first-child { border-top: 0; padding-top: 4px; }
+}
+/* Desktop hover: the whole row tints as one rounded block; hairlines are inset and step aside for hover and selection */
+@media (min-width: 1041px) {
+  .row { position: relative; border-bottom: 0 !important; border-radius: 12px; cursor: pointer; transition: background .18s ease; }
+  .row::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: #f0ece3; transition: opacity .18s ease; }
+  .row:last-child::after, .row:hover::after, .row.selected::after, .row:has(+ .row:hover)::after, .row:has(+ .row.selected)::after { opacity: 0; }
+  .row:hover:not(.selected) { background: #f5f2ec; }
+  .row:focus-within { outline: 2px solid #e6b325; outline-offset: 2px; }
+  .row-text:focus { outline: none; }
+}
+/* Phone tap feedback: the full-width row darkens while pressed (no sticky hover on touch) */
+@media (max-width: 720px) {
+  .left { overflow: hidden; }
+  .row, .row.selected { margin: 0 -16px; padding: 14px 16px; -webkit-tap-highlight-color: transparent; transition: background .12s ease; }
+  .row:hover { background: transparent; }
+  .row:active { background: #f5f2ec; }
+  .row-text { -webkit-tap-highlight-color: transparent; }
+  .tab, .dp-more summary, .help-btn, .pay-now { -webkit-tap-highlight-color: transparent; }
+  .tab:active, .dp-more summary:active { opacity: .7; }
+}
+/* Phone: each section is its own white card so Ongoing and Past read as separate groups */
+@media (max-width: 720px) {
+  .left { background: none; border-radius: 0; padding: 0; overflow: visible; gap: 16px; }
+  .head { padding: 0; border-bottom: 0; }
+  .head h1 { font-size: 16px; font-weight: 600; }
+  .main { display: flex; flex-direction: column; gap: 12px; }
+  .main > .group { background: #fff; border-radius: 20px; padding: 16px 16px 2px; overflow: hidden; }
+  .main > .group > h2 { margin: 0 0 2px; padding-bottom: 12px; border-bottom: 1px solid #f0ece3; font-size: 15px; font-weight: 600; }
+  .main > .group > .group { gap: 0; }
+  body.detail-view .detail-page { background: #fff; border-radius: 20px; padding: 16px; }
+}
+/* Phone separators: none under the heading, one inset hairline between orders, none after the last */
+@media (max-width: 720px) {
+  .main > .group > h2 { padding-bottom: 4px; border-bottom: 0; }
+  .row, .row.selected { position: relative; border-bottom: 0 !important; }
+  .row::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: #ebe5d9; }
+  .row:last-child::after { display: none; }
+  .main > .group { padding-bottom: 4px; }
+}
+/* Phone: section titles sit above their card as real headings; the card holds only orders */
+@media (max-width: 720px) {
+  .main { gap: 24px; }
+  .main > .group { background: none; border-radius: 0; padding: 0; overflow: visible; }
+  .main > .group > h2 { margin: 0 0 10px; padding: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--ink); }
+  .main > .group > .group { background: #fff; border-radius: 20px; padding: 2px 16px; overflow: hidden; }
+}
+/* Desktop: more air above each section title so it reads as a heading */
+@media (min-width: 1041px) {
+  .main > .group + .group { margin-top: 12px; }
+  .main > .group > h2 { margin-bottom: 4px; font-size: 16px; }
+}
+/* Page title at 18px on desktop and phone */
+.head h1, body.detail-view .head h1 { font-size: 18px !important; line-height: 26px !important; }
+/* Phone: back arrow beside the title on every screen, as in the V2 profile pages */
+@media (max-width: 720px) {
+  .head { display: flex; align-items: center; gap: 12px; }
+  .head .back { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: -6px; border-radius: 50%; background: none; }
+  .head .back:active { background: #efebe4; }
+}
+/* Phone, following the GoldenPi app Portfolio screen: full-width selection pill, each order its own soft white card */
+@media (max-width: 720px) {
+  .tabs-row { display: block; }
+  .tabs { display: flex; width: 100%; box-sizing: border-box; }
+  .tab { flex: 1; }
+  .main { gap: 20px; }
+  .main > .group > h2 { margin: 0 0 10px; }
+  .main > .group > .group { background: none; border-radius: 0; padding: 0; overflow: visible; display: flex; flex-direction: column; gap: 12px; }
+  .row, .row.selected { margin: 0; padding: 14px 16px; background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(50, 40, 17, .05); }
+  .row::after { display: none; }
+  .row::before { display: block; content: ""; grid-area: line; height: 1px; margin: 12px 0 10px; background: #f0ece3; }
+  .row-status { margin-top: 0; }
+  .row:active { background: #faf8f4; }
+}
+/* Phone cards: no divider lines inside, the pill simply sits below */
+@media (max-width: 720px) {
+  .row::before, .row::after { display: none !important; }
+  .row-status { margin-top: 10px; }
+}
+/* Phone cards stay white on hover/press; feedback is a soft gold outline and a slight press-in */
+@media (max-width: 720px) {
+  .row, .row.selected { transition: transform .12s ease, box-shadow .15s ease; }
+  .row:hover, .row.selected:hover { background: #fff; box-shadow: 0 0 0 1px #ecd79a, 0 4px 14px rgba(50, 40, 17, .07); }
+  .row:active { background: #fff; transform: scale(.985); box-shadow: 0 0 0 1px #e6b325, 0 2px 8px rgba(50, 40, 17, .06); }
+}
+@media (max-width: 720px) and (hover: none) { .row:hover { box-shadow: 0 2px 10px rgba(50, 40, 17, .05); } }
+/* Subtext: 12px Regular, ink at 66% opacity (>= 4.6:1 on every surface here, WCAG AA) */
+:root { --sub: rgba(50, 40, 17, .66); }
+.row .row-meta, .row-right .row-meta, .row-text .row-meta, .d-meta, .d-status p, .d-status-date, .upi-line, .help-text p, .right-col .help-text p, .detail .more dt, .dp-meta, .dp-note, .dp-status-head span, .dp-list dt, .pay-dock .upi-line { font-size: 12px !important; line-height: 16px !important; font-weight: 400 !important; color: var(--sub) !important; }
+/* Early sell awaiting authorisation: minimal DDPI note under the order */
+.row.has-ddpi { grid-template-areas: "name amount" "meta date" "line line" "status status" "ddpi ddpi"; }
+.ddpi { grid-area: ddpi; flex-basis: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fbf7ec; cursor: default; }
+.ddpi img { width: 20px; height: 20px; flex: none; }
+.ddpi-copy { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 18px; font-weight: 400; color: #514834; }
+.ddpi-copy strong { font-weight: 600; color: var(--ink); }
+.ddpi-link { flex: none; font-size: 13px; line-height: 18px; font-weight: 600; color: #8a6500; text-decoration: none; white-space: nowrap; }
+.ddpi-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ddpi-link:focus-visible { outline: 2px solid #b38600; outline-offset: 2px; border-radius: 4px; }
+/* Narrow places (right panel, phone): link drops under the sentence */
+.ddpi.stacked { flex-wrap: wrap; align-items: flex-start; }
+.ddpi.stacked img { margin-top: -1px; }
+.ddpi.stacked .ddpi-copy { flex-basis: calc(100% - 30px); }
+.ddpi.stacked .ddpi-link { margin-left: 30px; }
+.detail .ddpi { margin-top: 24px; }
+.d-cancel { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; line-height: 18px; font-weight: 600; color: #666; text-decoration: none; }
+.d-cancel:hover { color: #b8382e; }
+.ddpi-btn { width: 100%; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: linear-gradient(90deg, #fdf2d0 0%, #e6b325 50%, #b38600 100%); color: #000; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; }
+@media (min-width: 1041px) { .row.has-ddpi { flex-wrap: wrap; row-gap: 12px; } }
+@media (max-width: 720px) {
+  .row.has-ddpi .ddpi { margin-top: 10px; flex-wrap: wrap; align-items: flex-start; }
+  .row.has-ddpi .ddpi-copy { flex-basis: calc(100% - 30px); }
+  .row.has-ddpi .ddpi-link { margin-left: 30px; }
+}
+/* Selection pill, matched to Figma "Container" 11838:9320: white track with a gold bottom hairline, 36px gold-gradient active pill, 12px bold caps with 1px tracking */
+.tabs { background: #fff; border: 0; border-bottom: 1px solid #fdf2d0; border-radius: 999px; padding: 4px 4px 5px; gap: 4px; box-shadow: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .02)); }
+.tab { height: 36px; padding: 0 28px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #322811; }
+.tab:hover { background: #faf8f4; }
+.tab[aria-selected="true"] { background: linear-gradient(167.9deg, #fdf2d0 3.67%, #e6b325 50%, #b38600 96.33%); color: #000; font-weight: 600; }
+/* Status pills, matched to Figma "Status pill" 655:190: light tint, 13px Medium, 4px 14px.
+   Red: Failed, Cancelled. Gold: Processing, Pending, Awaiting. Green: Settled, Allotted, Booked. */
+.row-status span, .chip { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.row-status .tone-bad, .chip.tone-bad { background: #fdeeec; color: #b8382e; }
+.row-status .tone-wait, .chip.tone-wait { background: #fdf6e3; color: #a67c00; }
+.row-status .tone-good, .chip.tone-good { background: #e9f6ee; color: #1e7a45; }
+/* No strokes on sections: no outlines, borders or hairlines on order rows/cards and panels; selection is a fill only */
+.row, .row.selected, .row:hover, .row.selected:hover, .row:active, .detail, .dp-card, .right-col .help-banner, .main > .group > .group { border: 0 !important; box-shadow: none !important; }
+.row::after, .row::before { display: none !important; }
+.row.selected { background: #fffcf3 !important; }
+.detail .more, .dp-card { border-top: 0 !important; }
+/* Cards: no stroke, very soft shadow */
+.left, .detail, .right-col .help-banner, .dp-card, body.detail-view .detail-page { border: 0 !important; box-shadow: 0 1px 3px rgba(50, 40, 17, .04), 0 1px 2px rgba(50, 40, 17, .02) !important; }
+@media (max-width: 720px) {
+  .left { box-shadow: none !important; }
+  .row, .row.selected, .row:hover, .row.selected:hover, .row:active { box-shadow: 0 1px 3px rgba(50, 40, 17, .04), 0 1px 2px rgba(50, 40, 17, .02) !important; }
+  .dp-card { box-shadow: none !important; }
+}
+/* Page background */
+html, body, .page { background: #F7F5F2 !important; }
+/* Pills: Inter 13 Medium, antialiased so they render lighter on Mac */
+.row-status span, .chip { font-family: "Inter", system-ui, sans-serif !important; font-size: 13px !important; font-weight: 600 !important; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+/* DDPI note, quieter: faint tint, muted text, softened icon */
+.ddpi { background: rgba(230, 179, 37, .06) !important; padding: 8px 12px; }
+.ddpi img { opacity: .7; width: 18px; height: 18px; }
+.ddpi-copy { font-size: 13px; color: rgba(50, 40, 17, .66); }
+.ddpi-copy strong { font-weight: 600; color: rgba(50, 40, 17, .85); }
+.ddpi-link { font-weight: 600; color: #a67c00; }
+/* Selected order: clearer warm fill (no stroke) */
+@media (min-width: 1041px) { .row.selected, .row.selected:hover { background: #faf3e1 !important; border-radius: 12px; } .row.selected .ddpi { background: rgba(255, 255, 255, .6) !important; } }
+/* Selected order: gold highlight stroke */
+@media (min-width: 1041px) { .main .row.selected, .main .row.selected:hover { box-shadow: inset 0 0 0 1px #e6b325 !important; } }
+/* Selected order, per Figma "Order row" selected state (655:253): fill #FFFDF5, 1px #E6B325 stroke, r24, soft shadow */
+@media (min-width: 1041px) {
+  .main .row.selected, .main .row.selected:hover { background: #fffdf5 !important; border-radius: 24px !important; box-shadow: inset 0 0 0 1px #e6b325, 0 8px 12px rgba(50, 40, 17, .08) !important; }
+  .row.selected .ddpi { background: rgba(230, 179, 37, .08) !important; }
+}
+/* Phone details page = desktop right panel */
+@media (max-width: 1040px) { body.detail-view .detail-page { background: none !important; box-shadow: none !important; padding: 0 !important; } body.detail-view .detail-page .detail { display: block; background: #fff; border-radius: 20px; padding: 20px; } }
+/* Phone details: next step lives in a sticky bottom dock (Figma "Pay dock" 655:460); in-card CTA hidden */
+@media (max-width: 1040px) {
+  body.has-dock .detail-page .pay-now, body.has-dock .detail-page .upi-line, body.has-dock .detail-page .ddpi-link { display: none !important; }
+  .pay-dock { padding-top: 12px; box-shadow: 0 -4px 16px rgba(50, 40, 17, .06); }
+  .pay-dock .pay-now, .pay-dock .ddpi-btn { display: flex; width: 100%; height: 48px; margin: 0; border-radius: 999px; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(90deg, #fdf2d0 0%, #e6b325 50%, #b38600 100%) !important; color: #000 !important; font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; text-decoration: none; }
+  .pay-dock .pay-now svg { stroke: #000 !important; }
+  .pay-dock .upi-line { display: block !important; margin-top: 8px; text-align: center; }
+}
+/* Page header: back arrow + title, Inter 14 Medium, on every screen */
+.head { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.head .back { display: flex !important; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: -6px; border-radius: 50%; background: none; }
+.head .back:hover { background: #f3efe8; }
+.head h1, body.detail-view .head h1 { font-family: "Inter", system-ui, sans-serif; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; color: #322811; }
+/* Tab labels: 12 SemiBold */
+.tab, .tab[aria-selected="true"] { font-size: 12px !important; font-weight: 600 !important; }
+/* Issuer names: SemiBold everywhere */
+.row-text h3, .d-head .bond-text h3, .bond-text h3, .dp-name, .bond-pad h2 { font-weight: 600 !important; -webkit-font-smoothing: antialiased; }
+/* Section titles: Inter 16 SemiBold */
+.group > h2, .main > .group > h2 { font-family: "Inter", system-ui, sans-serif; font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; }
+/* Section titles as quiet labels: 12 Medium caps, tracked, muted */
+.group > h2, .main > .group > h2 { font-size: 12px !important; line-height: 16px !important; font-weight: 600 !important; letter-spacing: .08em; text-transform: uppercase; color: rgba(50, 40, 17, .55) !important; }
+/* DDPI note: neutral grey surface so it reads apart from the gold selection; "Sale timed out" in warning amber */
+.ddpi, .row.selected .ddpi { background: #fff4e8 !important; }
+.ddpi-copy strong { color: #b4540a !important; font-weight: 600; }
+/* Section rhythm: labels align with row content, even gaps */
+.main > .group { gap: 0; }
+@media (min-width: 1041px) {
+  .main { gap: 32px !important; }
+  .main > .group + .group { margin-top: 0 !important; }
+  .main > .group > h2 { margin: 0 0 8px !important; padding-left: 16px; }
+  .main > .group > .group { display: flex; flex-direction: column; gap: 4px; }
+}
+@media (max-width: 1040px) {
+  .main { gap: 24px !important; }
+  .main > .group > h2 { margin: 0 0 10px !important; padding-left: 4px; }
+}
+/* Phone: no selected state in the list (tapping opens the details page); all cards plain white */
+@media (max-width: 1040px) { .main .row.selected, .main .row.selected:hover { background: #fff !important; } }
+/* Order details, minimal: no box, no dividers, light label/value pairs */
+.detail .more dl, .dp-list { margin: 8px 0 0 !important; padding: 0 !important; background: none !important; border-radius: 0 !important; display: grid; grid-template-columns: auto 1fr; gap: 0 16px !important; }
+.detail .more dt, .detail .more dd, .dp-list dt, .dp-list dd { padding: 6px 0 !important; border: 0 !important; font-size: 13px !important; line-height: 18px !important; }
+.detail .more dt, .dp-list dt { font-weight: 400 !important; color: rgba(50, 40, 17, .6) !important; }
+.detail .more dd, .dp-list dd { margin: 0; text-align: right; font-weight: 600 !important; color: #322811 !important; }
+.detail .more summary, .detail .more summary:hover, .detail .more summary:focus, .detail .more summary:active, .detail .more .more-icon { background: none !important; box-shadow: none !important; }
+.detail .more summary:focus { outline: none; }
+.detail .more summary:focus-visible { outline: 2px solid #e6b325; outline-offset: 2px; border-radius: 6px; }
+/* Order details hover: whole header row gets a soft tint, chevron darkens */
+.detail .more summary { cursor: pointer; margin: 0 -10px; padding: 10px 10px !important; border-radius: 10px; transition: background .15s ease; }
+.detail .more { padding-top: 8px; }
+.detail .more .more-icon { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; transition: background .15s ease; }
+@media (hover: hover) {
+  .detail .more summary:hover { background: #f7f3ea !important; }
+  .detail .more summary:hover .more-icon { background: #efe7d4 !important; }
+}
+.detail .more summary:active { background: #f3ecdd !important; }
+/* DDPI note: one coherent amber warning family */
+.ddpi, .row.selected .ddpi { background: #F7F5F2 !important; }
+.ddpi-copy { color: #7c5a3a !important; }
+.ddpi-copy strong { color: #b45309 !important; font-weight: 600 !important; }
+.ddpi-link { color: #b45309 !important; font-weight: 600 !important; }
+.ddpi-link:hover { color: #92400e !important; }
+.ddpi img { opacity: .85; }
+/* Section labels as GoldenPi eyebrow ("Reasons to invest" style): Inter 14 SemiBold caps, 0.7px tracking, gold */
+.group > h2, .main > .group > h2 { font-family: "Inter", system-ui, sans-serif !important; font-size: 13px !important; line-height: 1.5 !important; font-weight: 600 !important; letter-spacing: .7px !important; text-transform: uppercase; color: #A67C00 !important; }
+/* ===== Phone clean-up ===== */
+@media (max-width: 720px) {
+  .main { gap: 24px !important; }
+  .main > .group > .group { gap: 10px !important; }
+  /* Card: name/amount, full-width details, then status dot + date */
+  .row, .row.has-ddpi { grid-template-areas: "name amount" "meta meta" "status date" "ddpi ddpi" !important; row-gap: 4px !important; padding: 16px !important; border-radius: 16px !important; }
+  .row-text .row-meta { white-space: normal !important; overflow: visible !important; }
+  .row-status { margin-top: 8px !important; align-self: center; }
+  .row-right .row-meta { margin-top: 8px; align-self: center; }
+  .row-status span { padding: 3px 12px !important; border-radius: 999px; font-size: 12px !important; line-height: 18px !important; }
+  /* DDPI on the card: one quiet line, no box */
+  .row.has-ddpi .ddpi { margin-top: 12px !important; padding: 10px 0 0 !important; background: none !important; border-radius: 0; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between; }
+  .row.has-ddpi .ddpi img, .row.has-ddpi .ddpi-note { display: none; }
+  .row.has-ddpi .ddpi-copy { flex: 1 1 auto !important; font-size: 12px !important; }
+  .row.has-ddpi .ddpi-link { margin-left: 12px !important; font-size: 12px; }
+  /* Need help: compact single row */
+  .help-banner { padding: 16px !important; margin-top: 8px; }
+  .help-banner img, .help-banner .help-text p { display: none !important; }
+  .help-text { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px; }
+  .help-text h2 { font-size: 14px !important; }
+  .help-btn, .right-col .help-btn { height: 36px !important; padding: 0 16px !important; font-size: 13px !important; }
+  /* Details page: no duplicate status chip, calmer spacing */
+  .detail-page .detail .d-head .chip { display: none; }
+  .detail-page .detail .d-amount { margin-top: 20px; }
+  .detail-page .detail .ddpi, .detail-page .detail .d-status { margin-top: 20px; }
+  .detail-page .detail .d-cancel { margin-top: 12px; }
+  .pay-dock { box-shadow: 0 -1px 0 rgba(50, 40, 17, .06) !important; }
+}
+/* ===== DDPI card, per reference: white, soft gold border, lock, title / note / link ===== */
+.ddpi, .ddpi.stacked, .row.selected .ddpi, .row.has-ddpi .ddpi { display: grid !important; grid-template-columns: 48px 1fr; column-gap: 16px; row-gap: 0; align-items: start !important; padding: 18px 20px !important; margin-top: 4px; border-radius: 20px !important; background: #fff !important; border: 1px solid #fbefc9 !important; flex-wrap: nowrap !important; }
+.ddpi img, .row.has-ddpi .ddpi img { display: block !important; width: 48px !important; height: 48px !important; opacity: 1 !important; margin: 0 !important; grid-row: 1 / span 2; }
+.ddpi-copy, .row.has-ddpi .ddpi-copy { grid-column: 2; margin: 0; font-size: 14px !important; line-height: 20px; color: #666 !important; }
+.ddpi-copy strong { display: block; margin-bottom: 4px; font-size: 16px; line-height: 22px; font-weight: 600 !important; color: #322811 !important; }
+.ddpi-note, .row.has-ddpi .ddpi-note { display: block !important; font-size: 12px !important; line-height: 16px !important; font-weight: 400 !important; color: rgba(50, 40, 17, .66) !important; }
+.ddpi-link, .row.has-ddpi .ddpi-link, .ddpi.stacked .ddpi-link { grid-column: 2; justify-self: start; margin: 12px 0 0 !important; font-size: 15px !important; line-height: 20px; font-weight: 600 !important; color: #A67C00 !important; }
+.ddpi-link:hover { color: #8a6500 !important; }
+.detail .ddpi { margin-top: 20px; }
+@media (max-width: 720px) {
+  .ddpi, .row.has-ddpi .ddpi { grid-template-columns: 40px 1fr; column-gap: 12px; padding: 14px 16px !important; border-radius: 16px !important; }
+  .row.has-ddpi .ddpi { margin-top: 12px !important; }
+  .ddpi img, .row.has-ddpi .ddpi img { width: 40px !important; height: 40px !important; }
+  .ddpi-copy, .row.has-ddpi .ddpi-copy { font-size: 13px !important; line-height: 18px; }
+  .ddpi-copy strong { font-size: 14px; line-height: 20px; }
+  .ddpi-link, .row.has-ddpi .ddpi-link { margin-top: 10px !important; font-size: 14px !important; }
+}
+/* Desktop: ground the list. Each section's orders sit in a soft tinted tray; selected lifts out white */
+@media (min-width: 1041px) {
+  .main > .group > .group { background: #faf8f4; border-radius: 18px; padding: 6px; gap: 4px !important; }
+  .main > .group > h2 { padding-left: 22px !important; }
+  .main .row { padding: 14px 16px !important; border-radius: 14px !important; }
+  .main .row:hover:not(.selected) { background: #f3efe6 !important; }
+  .main .row.selected, .main .row.selected:hover { background: #fff !important; border-radius: 14px !important; }
+}
+/* Need Help, per reference: title + headset, one-line pitch, outlined Contact Us on the right */
+.help-banner, .right-col .help-banner { display: flex !important; align-items: center; padding: 20px 24px !important; border-radius: 20px !important; background: #fff !important; }
+.help-banner img { display: none !important; }
+.help-text { display: grid !important; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; width: 100%; }
+.help-text h2 { grid-column: 1; display: flex; align-items: center; gap: 8px; margin: 0 !important; font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; color: #322811 !important; }
+.help-text h2 .help-q { display: none; }
+.help-text p, .right-col .help-text p { display: block !important; grid-column: 1; margin: 4px 0 0 !important; font-size: 13px !important; line-height: 18px !important; color: #666 !important; }
+.help-btn, .right-col .help-btn { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 6px; height: 40px !important; padding: 0 18px !important; border-radius: 999px; border: 1px solid #e6c766 !important; background: #fff !important; color: #322811; font-size: 14px !important; font-weight: 600 !important; text-decoration: none; white-space: nowrap; }
+.help-btn:hover { background: #fffaf0 !important; }
+/* Card affordance: chevron on the right of every order */
+.main .row { position: relative; padding-right: 44px !important; }
+.row-cta { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #b5a888; transition: color .15s ease, transform .15s ease, background .15s ease; pointer-events: none; }
+.row.has-ddpi .row-cta { top: 46px; }
+.row:hover .row-cta, .row.selected .row-cta { color: #322811; transform: translate(3px, -50%); }
+.row.has-ddpi .ddpi { margin-right: -28px !important; }
+@media (max-width: 1040px) { .main .row { padding-right: 40px !important; } .row-cta { right: 10px; } .row.has-ddpi .row-cta { top: 44px; } .row.has-ddpi .ddpi { margin-right: -24px !important; } .row.selected .row-cta { color: #b5a888; transform: translateY(-50%); } }
+/* Colour pass: status accent bar on each card + gold CTA chip */
+.main .row[data-tone="bad"] { --accent: #e0645b; }
+.main .row[data-tone="wait"] { --accent: #e6b325; }
+.main .row[data-tone="good"] { --accent: #34a065; }
+.main .row[data-tone] { box-shadow: none !important; }
+.main .row[data-tone].selected, .main .row[data-tone].selected:hover { box-shadow: inset 0 0 0 1px #e6b325, 0 8px 12px rgba(50, 40, 17, .08) !important; }
+.row-cta { width: 28px; height: 28px; background: #f3efe6; color: #8a7d5c; }
+.row:hover .row-cta, .row.selected .row-cta { background: linear-gradient(135deg, #fdf2d0 0%, #e6b325 55%, #b38600 100%); color: #1f1a10; }
+.main .row .row-amount { color: #322811; }
+@media (max-width: 1040px) {
+  .main .row[data-tone], .main .row[data-tone]:hover, .main .row[data-tone].selected, .main .row[data-tone]:active { box-shadow: 0 1px 3px rgba(50, 40, 17, .05) !important; }
+  .row.selected .row-cta { background: #f3efe6; color: #8a7d5c; }
+  .row:active .row-cta { background: linear-gradient(135deg, #fdf2d0 0%, #e6b325 55%, #b38600 100%); color: #1f1a10; }
+  .row-cta { right: 8px; }
+}
+/* Breathing room */
+@media (min-width: 1041px) {
+  .main > .group > .group { padding: 8px !important; gap: 8px !important; }
+  .main .row { padding: 18px 48px 18px 22px !important; gap: 18px; }
+  .main > .group > h2 { padding-left: 30px !important; margin-bottom: 10px !important; }
+  .main { gap: 36px !important; }
+  .row-text h3 { margin-bottom: 4px; }
+  .row.has-ddpi .ddpi { margin-top: 8px; margin-right: 0 !important; flex-basis: calc(100% + 26px) !important; max-width: calc(100% + 26px); }
+}
+@media (max-width: 1040px) {
+  .main > .group > .group { gap: 14px !important; }
+  .main .row { padding: 18px 44px 18px 18px !important; row-gap: 6px !important; }
+  .main { gap: 28px !important; }
+  .main > .group > h2 { margin-bottom: 12px !important; }
+  .row.has-ddpi .ddpi { margin-right: -26px !important; margin-top: 14px !important; }
+}
+/* CTA: just a small, quiet chevron, no chip */
+.row-cta, .row:hover .row-cta, .row.selected .row-cta, .row:active .row-cta { width: 16px !important; height: 16px !important; background: none !important; color: #c4b998 !important; }
+.row-cta svg { width: 14px; height: 14px; }
+.row:hover .row-cta, .row.selected .row-cta { color: #8a7d5c !important; }
+@media (max-width: 1040px) { .row.selected .row-cta { color: #c4b998 !important; } .row-cta { right: 14px !important; } }
+/* ===== System pass: one card language on every breakpoint ===== */
+@media (min-width: 1041px) {
+  .left { background: transparent !important; padding: 0 !important; box-shadow: none !important; gap: 20px !important; }
+  .main > .group > .group { background: none !important; padding: 0 !important; gap: 12px !important; }
+  .main > .group > h2 { padding-left: 4px !important; }
+  .main .row, .main .row:hover:not(.selected) { background: #fff !important; border-radius: 16px !important; }
+  .main .row[data-tone] { box-shadow: 0 1px 3px rgba(50, 40, 17, .05) !important; transition: box-shadow .18s ease; }
+  .main .row[data-tone]:hover:not(.selected) { box-shadow: 0 6px 18px rgba(50, 40, 17, .08) !important; }
+  .main .row[data-tone].selected, .main .row[data-tone].selected:hover { background: #fff !important; box-shadow: inset 0 0 0 1.5px #e6b325, 0 6px 18px rgba(50, 40, 17, .08) !important; }
+}
+/* DDPI inside a card: soft warm fill, no second outline */
+.ddpi, .ddpi.stacked, .row.selected .ddpi, .row.has-ddpi .ddpi { background: #faf6ec !important; border: 0 !important; }
+/* Chevron aligned to the first line (name / amount) on every card */
+.row-cta, .row.has-ddpi .row-cta { top: 30px !important; }
+@media (min-width: 1041px) { .row-cta, .row.has-ddpi .row-cta { top: 40px !important; } }
+/* No Bold anywhere: browser-default bold elements use Inter SemiBold */
+*, *::before, *::after, button, input, select, textarea { font-family: "Inter", system-ui, sans-serif !important; }
+b, strong, h1, h2, h3, h4, h5, h6, th { font-weight: 600; }
+/* Chevron is in-flow: right after the amount, on the first line */
+.main .row { padding-right: 20px !important; }
+@media (min-width: 1041px) { .main .row { padding-right: 22px !important; } }
+@media (max-width: 1040px) { .main .row { padding-right: 18px !important; } }
+.row-amount { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.row-cta, .row.has-ddpi .row-cta, .row:hover .row-cta, .row.selected .row-cta, .row:active .row-cta { position: static !important; transform: none !important; top: auto !important; right: auto !important; width: auto !important; height: auto !important; display: inline-flex; background: none !important; color: #b9ad8c !important; transition: color .15s ease, transform .15s ease; }
+.row-cta svg { width: 14px; height: 14px; }
+@media (hover: hover) { .row:hover .row-cta { color: #322811 !important; transform: translateX(2px) !important; } }
+@media (min-width: 1041px) { .row.selected .row-cta { color: #322811 !important; } }
+.row.has-ddpi .ddpi { margin-right: 0 !important; flex-basis: 100% !important; max-width: 100% !important; }
+.row-right .row-meta { padding-right: 20px; }
+/* Date lives on the status line, next to the pill */
+.row-status { display: inline-flex !important; align-items: center; gap: 10px; }
+.row-date { font-size: 12px; line-height: 16px; font-weight: 400; color: rgba(50, 40, 17, .6); white-space: nowrap; }
+.row-right { align-self: flex-start; padding-top: 2px; }
+@media (max-width: 1040px) {
+  .row, .row.has-ddpi { grid-template-areas: "name amount" "meta meta" "status status" "ddpi ddpi" !important; }
+  .row-status { justify-self: start; }
+}
+/* Two clean rows: name | amount, details | date — shared baselines */
+.row-right { align-self: flex-start !important; padding-top: 0 !important; }
+.row-text h3, .row-amount { margin: 0 !important; line-height: 22px !important; }
+.row-text .row-meta, .row-right .row-meta { margin: 4px 0 0 !important; font-size: 12px !important; line-height: 16px !important; }
+.row-right .row-meta { padding-right: 20px; text-align: right; }
+.row-text .row-status { margin-top: 10px !important; }
+@media (max-width: 1040px) {
+  .row, .row.has-ddpi { grid-template-areas: "name amount" "meta date" "status status" "ddpi ddpi" !important; }
+  .row-text .row-meta { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis; }
+  .row-right .row-meta { margin-top: 4px !important; align-self: start !important; }
+}
+@media (max-width: 720px) { .row-time { display: none; } }
+/* Phone header per Figma "pbar" 2026:4156: back 24px, 10px gap, Inter Medium 14/22 #585858, hairline #F6F6F5 under */
+@media (max-width: 1040px) {
+  .head { display: flex !important; align-items: center; gap: 10px !important; padding: 0 0 17px !important; border-bottom: 1px solid #f6f6f5 !important; }
+  .head .back { width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0; background: none !important; }
+  .head .back svg { width: 20px; height: 20px; stroke: #322811; }
+  .head h1, body.detail-view .head h1 { font-size: 14px !important; line-height: 22px !important; font-weight: 600 !important; color: #585858 !important; }
+}
+/* Details line (BUY • 2 Units • YTM): Inter 12 Regular everywhere */
+.row .row-text .row-meta, .row .row-right .row-meta { font-family: "Inter", system-ui, sans-serif !important; font-size: 12px !important; line-height: 16px !important; font-weight: 400 !important; }
+/* Phone toggle: same size as desktop (compact, not stretched), 16px below the header */
+@media (max-width: 1040px) {
+  .tabs-row { display: flex !important; margin: -4px 0 8px !important; }
+  .head { padding-bottom: 8px !important; }
+  .tabs { display: inline-flex !important; width: auto !important; }
+  .tab { flex: none !important; padding: 0 24px !important; }
+}
+/* Desktop Checkout: same gold gradient button as phone */
+@media (min-width: 1041px) {
+  .detail .pay-now { display: flex; width: 100%; height: 48px; border-radius: 999px; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(90deg, #fdf2d0 0%, #e6b325 50%, #b38600 100%) !important; color: #000 !important; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .detail .pay-now svg { stroke: #000 !important; }
+  .detail .pay-now:hover { filter: brightness(1.04); }
+}
+/* Lighter selection: hairline soft-gold stroke, faint warm fill, no heavy shadow */
+@media (min-width: 1041px) {
+  .main .row[data-tone].selected, .main .row[data-tone].selected:hover, .main > .group > .group > .row.selected { background: #fff !important; box-shadow: inset 0 -2px 0 #e6b325, 0 1px 3px rgba(50, 40, 17, .05) !important; }
+  .main .row.selected::before { display: none !important; }
+  /* No focus ring on mouse click; keyboard users still get one */
+  .main .row:focus-within, .main .row-text:focus { outline: none !important; }
+  .main .row:has(.row-text:focus-visible) { outline: 2px solid #e6b325 !important; outline-offset: 2px; }
+  /* Hover: gentle lift */
+  .main .row[data-tone] { transition: transform .2s ease, box-shadow .2s ease !important; will-change: transform; }
+  .main .row[data-tone]:hover { transform: translateY(-2px) !important; }
+  .main .row[data-tone]:hover:not(.selected) { box-shadow: 0 8px 20px rgba(50, 40, 17, .08) !important; }
+  .main .row[data-tone].selected:hover { box-shadow: inset 0 -2px 0 #e6b325, 0 8px 20px rgba(50, 40, 17, .08) !important; }
+  @media (prefers-reduced-motion: reduce) { .main .row[data-tone]:hover { transform: none !important; } }
+  .main .row.selected.unused::before { content: "" !important; display: block !important; position: absolute !important; left: 8px !important; top: 22px !important; width: 3px !important; height: 24px !important; margin: 0 !important; border-radius: 3px !important; opacity: 1 !important; z-index: 1; background: linear-gradient(180deg, #e6b325, #b38600) !important; transform: none !important; min-height: 24px !important; max-height: none !important; }
+  @keyframes selIn { from { transform: scaleY(.3); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+}
+/* Separator between the action button and Order details */
+.detail .more { border-top: 1px solid #f0ece3 !important; margin-top: 20px !important; padding-top: 6px !important; }
+/* Need Help: keep the line to two rows */
+.help-text { column-gap: 12px !important; }
+.help-text p, .right-col .help-text p { font-size: 12px !important; line-height: 17px !important; }
+.help-btn, .right-col .help-btn { padding: 0 14px !important; font-size: 13px !important; height: 36px !important; }
+/* DDPI card in the desktop panel: same compact sizing as phone so the text sits in two lines */
+@media (min-width: 1041px) {
+  .detail .ddpi { grid-template-columns: 40px 1fr !important; column-gap: 12px !important; padding: 14px 16px !important; border-radius: 16px !important; }
+  .detail .ddpi img { width: 40px !important; height: 40px !important; }
+  .detail .ddpi-copy strong { font-size: 14px !important; line-height: 20px !important; }
+  .detail .ddpi.stacked .ddpi-link, .detail .ddpi-link { margin-top: 10px !important; font-size: 14px !important; }
+}
+/* DDPI rail card per Figma "Nudge Card / DDPI / Rail" 2028:4226 */
+.detail .ddpi, .detail .ddpi.stacked { grid-template-columns: 43px 1fr !important; column-gap: 16px !important; padding: 19.5px 16px !important; border-radius: 24px !important; background: #fff !important; border: 1px solid #fdf3d4 !important; box-shadow: 0 2px 1px rgba(0, 0, 0, .02); }
+@media (min-width: 1041px) { .detail .ddpi, .detail .ddpi.stacked { margin-left: -14px !important; margin-right: -14px !important; } }
+.detail .ddpi img { width: 43px !important; height: 43px !important; }
+.detail .ddpi-copy strong { margin-bottom: 2px !important; font-size: 13.65px !important; line-height: 19.5px !important; font-weight: 600 !important; color: #322811 !important; }
+.detail .ddpi-note { font-size: 12px !important; line-height: 15.6px !important; font-weight: 600 !important; color: #666 !important; }
+.detail .ddpi.stacked .ddpi-link, .detail .ddpi-link { margin-top: 11.7px !important; font-size: 13.65px !important; line-height: 19.5px !important; font-weight: 600 !important; color: #a67c00 !important; }
+/* Desktop panel: DDPI shown only as the CTA (the card lives on the order itself) */
+@media (min-width: 1041px) { .right-col .detail .ddpi.stacked, .right-col .detail .ddpi { display: none !important; } .right-col .detail .ddpi-cta { margin-top: 24px; } }
+@media (max-width: 1040px) { .detail-page .ddpi-cta { display: none !important; } }
+/* Panel header: name block + compact status pill at top-right */
+.detail .d-head { display: flex !important; flex-wrap: wrap; align-items: flex-start !important; column-gap: 12px; row-gap: 8px; }
+.detail .d-head .bond-text { flex: 1 1 auto; min-width: 0; }
+.detail .d-head .chip { margin-left: auto !important; align-self: flex-start !important; padding: 3px 10px !important; font-size: 12px !important; line-height: 18px !important; font-weight: 600 !important; }
+/* Logo box spans name + details line exactly (22 + 4 + 16 = 42px), top-aligned */
+@media (min-width: 1041px) {
+  .main .row > .mark { align-self: flex-start !important; width: 42px !important; height: 42px !important; margin: 0 !important; border-radius: 10px !important; }
+  .detail .d-head .mark { width: 42px !important; height: 42px !important; border-radius: 10px !important; }
+  .detail .d-head .bond-text h3 { line-height: 22px !important; margin: 0 !important; }
+  .detail .d-head .view-link { margin-top: 2px !important; line-height: 18px !important; }
+}
+/* Phone DDPI cards per Figma "Nudge Card / DDPI / Rail" 2028:4226 */
+@media (max-width: 1040px) {
+  .ddpi, .ddpi.stacked, .row.has-ddpi .ddpi, .detail .ddpi, .detail .ddpi.stacked { grid-template-columns: 43px 1fr !important; column-gap: 16px !important; padding: 19.5px 16px !important; border-radius: 24px !important; background: #fff !important; border: 1px solid #fdf3d4 !important; box-shadow: 0 2px 1px rgba(0, 0, 0, .02) !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .row.has-ddpi .ddpi { margin-left: -6px !important; margin-right: 0 !important; width: calc(100% + 12px) !important; max-width: none !important; box-sizing: border-box; }
+  .detail-page .detail .ddpi { margin-left: -12px !important; margin-right: -12px !important; }
+  .ddpi img, .row.has-ddpi .ddpi img { width: 43px !important; height: 43px !important; }
+  .ddpi-copy strong, .row.has-ddpi .ddpi-copy strong { margin-bottom: 2px !important; font-size: 13.65px !important; line-height: 19.5px !important; font-weight: 600 !important; color: #322811 !important; }
+  .ddpi-note, .row.has-ddpi .ddpi-note { font-size: 12px !important; line-height: 15.6px !important; font-weight: 600 !important; color: #666 !important; }
+  .ddpi-link, .row.has-ddpi .ddpi-link, .ddpi.stacked .ddpi-link { margin-top: 11.7px !important; font-size: 13.65px !important; line-height: 19.5px !important; font-weight: 600 !important; color: #a67c00 !important; }
+}
+/* DDPI subtext: 12 Regular everywhere */
+.ddpi .ddpi-note, .row.has-ddpi .ddpi .ddpi-note, .detail .ddpi .ddpi-note { font-size: 12px !important; font-weight: 400 !important; }
+/* Deal Sheet / outline action: breathing room from the status note */
+.detail .pay-outline { margin-top: 16px !important; }
+/* Toggle belongs to the list only, not the phone details page */
+body.detail-view .tabs-row { display: none !important; }
+/* No back arrow on desktop; phone keeps it */
+@media (min-width: 1041px) { .head .back { display: none !important; } }
+@media (min-width: 1041px) { .head h1, body.detail-view .head h1 { font-size: 22px !important; line-height: 30px !important; font-weight: 600 !important; } }
+/* Desktop in-card DDPI nudge per Figma "DDPI nudge" 2028:4450 */
+@media (min-width: 1041px) {
+  .row.has-ddpi .ddpi { grid-template-columns: 56px 1fr !important; column-gap: 20px !important; padding: 24px 32px !important; border-radius: 25px !important; background: #fff !important; border: 1px solid #fdf3d4 !important; box-shadow: 0 2px 1px rgba(0, 0, 0, .02) !important; }
+  .row.has-ddpi .ddpi img { width: 56px !important; height: 56px !important; }
+  .row.has-ddpi .ddpi-copy strong { margin-bottom: 4px !important; font-size: 16px !important; line-height: 24px !important; font-weight: 600 !important; color: #322811 !important; }
+  .row.has-ddpi .ddpi-note { font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #666 !important; }
+  .row.has-ddpi .ddpi-link { margin-top: 12px !important; display: inline-flex !important; align-items: center; gap: 4px; width: auto; height: auto; padding: 0; border-radius: 0; background: none !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; color: #a67c00 !important; text-decoration: none !important; }
+  .row.has-ddpi .ddpi-link:hover { color: #8a6500 !important; }
+}
+/* Never Bold: cap every heavy weight at SemiBold, no faux bold */
+
+b, strong, h1, h2, h3, h4, h5, h6, th, [style*="bold"] { font-weight: 600 !important; }
+/* Status-note titles: Medium. Button labels and Activate DDPI links: SemiBold */
+.d-status strong, .detail .d-status strong, .dp-status-head strong { font-weight: 500 !important; }
+.pay-now, .pay-dock .pay-now, .ddpi-btn, .ddpi-cta, .pay-outline, .help-btn, .right-col .help-btn, .ddpi-link, .ddpi .ddpi-link, .row.has-ddpi .ddpi-link, .detail .ddpi-link, .ddpi-copy strong { font-family: "Inter", system-ui, sans-serif !important; font-weight: 600 !important; }
+[class*="tone-"], .detail .d-head .chip, .detail .d-head .chip[class*="tone-"] { font-weight: 500 !important; }
+/* Keep these Medium as specified: status pills (Inter 13 Medium), DDPI rail subtext, Need Help line */
+.row-status span, .chip, .row-status span.tone-bad, .row-status span.tone-good, .row-status span.tone-wait { font-weight: 500 !important; }
+.crumbs, .crumbs [aria-current], .d-cancel, .oc-tag { font-weight: 500 !important; }
+/* Desktop: status pill sits after the amount; card info is two lines (name/amount+status, details/date) */
+.row-status-d { display: none !important; }
+@media (min-width: 1041px) {
+  .row-text .row-status { display: none !important; }
+  .row-amount .row-status-d { display: inline-flex !important; margin: 0 0 0 4px !important; }
+  .row-amount .row-status-d span { padding: 2px 10px !important; font-size: 12px !important; line-height: 18px !important; }
+  .row-amount { gap: 8px !important; }
+  .main .row > .mark { align-self: center !important; }
+}
+.chip, .row-status span, [class*="tone-"] { text-transform: none !important; }
+/* No chevron on order cards; date lines up with the amount edge again */
+@media (min-width: 1041px) { .row-cta { display: none !important; } .row-right .row-meta { padding-right: 0 !important; } }
+/* Desktop spacing pass for the two-line cards */
+@media (min-width: 1041px) {
+  .main .row, .main .row.selected { padding: 28px 32px !important; }
+  .main .row { gap: 20px !important; }
+  .main > .group > .group { gap: 16px !important; }
+  .right-col .detail { padding: 32px !important; }
+  .right-col .help-banner { padding: 24px 28px !important; }
+  .main > .group > .group { gap: 14px !important; }
+  .row-amount { gap: 12px !important; }
+  .row-amount .row-status-d { margin-left: 2px !important; }
+  .row-text .row-meta, .row-right .row-meta { margin-top: 8px !important; }
+  .row.has-ddpi { row-gap: 24px !important; }
+  .right-col .detail .ddpi-cta + .d-cancel { margin-top: 18px !important; }
+}
+/* Desktop: status as quiet coloured text on the date line, amount stands alone */
+.row-st, .row-sep { display: none; }
+@media (min-width: 1041px) {
+  .row-amount .row-status-d { display: none !important; }
+  .row-right .row-meta .row-st, .row-right .row-meta .row-sep { display: inline; }
+  .row-st { font-weight: 500 !important; }
+  .row-st.st-bad { color: #b8382e !important; }
+  .row-st.st-wait { color: #a67c00 !important; }
+  .row-st.st-good { color: #1e7a45 !important; }
+}
+/* Desktop cards show the date only; the time lives in the details panel */
+@media (min-width: 1041px) { .row-time { display: none !important; } }
+.d-when { margin-top: 4px; font-size: 12px; line-height: 16px; font-weight: 400; color: rgba(50, 40, 17, .66); }
+/* Order date-time sits inside the status note, right-aligned on its title line */
+.detail .d-status-head { display: flex !important; justify-content: space-between; align-items: baseline; gap: 12px; }
+.detail .d-status-date { display: inline !important; flex: none; font-size: 12px !important; line-height: 16px !important; font-weight: 600 !important; color: #322811 !important; white-space: nowrap; }
+.detail .d-status-head strong, .detail .d-status strong { font-size: 13px !important; line-height: 18px !important; }
+/* Status note, tidied: small icon level with the title, date pinned right, message full width underneath */
+.nowrap { white-space: nowrap; }
+.detail .d-status { grid-template-columns: 16px 1fr !important; column-gap: 10px !important; row-gap: 6px !important; padding: 14px 16px !important; align-items: center; }
+.detail .d-status::before { width: 16px !important; height: 16px !important; font-size: 10px !important; grid-row: 1 !important; align-self: center; }
+.detail .d-status-head { grid-column: 2 !important; align-items: center !important; }
+.detail .d-status p { grid-column: 1 / -1 !important; margin: 0 !important; padding-left: 0; font-size: 12px !important; line-height: 17px !important; }
+/* Minimal: no icon, status colour carried by the title */
+.detail .d-status::before { display: none !important; content: none !important; }
+.detail .d-status { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 4px; }
+.detail .d-status > * { width: 100%; margin: 0 !important; padding-left: 0 !important; grid-column: auto !important; }
+.detail .d-status-head { justify-content: flex-start !important; gap: 6px !important; flex-wrap: wrap; }
+.mark, .mark.has-logo, .mark.no-logo, .row .mark, .d-head .mark, .dp-head .mark { border: 0 !important; box-shadow: none !important; outline: 0 !important; }
+.detail .d-status-head strong, .detail .d-status-date { font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
+.detail .d-status-date::before { content: "– "; color: #8a8a8a; font-weight: 400; }
+.detail .d-status-head strong, .detail:has(.chip) .d-status-head strong { color: #8a8a8a !important; font-weight: 500 !important; }
+.detail .d-status-date { font-weight: 500 !important; }
+/* Small status icon before the title */
+.detail .d-status-head strong { display: inline-flex !important; align-items: center; gap: 6px; }
+.detail .d-status-head strong::before { content: "!"; flex: none; width: 14px; height: 14px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; line-height: 1; font-weight: 700; color: #fff; background: #8a8372; }
+.detail:has(.chip.tone-bad) .d-status-head strong::before { content: "!"; background: #d0453a; }
+.detail:has(.chip.tone-wait) .d-status-head strong::before { content: "i"; background: #b38600; }
+.detail:has(.chip.tone-good) .d-status-head strong::before { content: "✓"; background: #1e7a45; }
+/* Desktop: status capsule next to the order name (left side), stronger tint; date line shows date only */
+.name-pill { display: none; }
+@media (min-width: 1041px) {
+  .row-text h3 { display: flex !important; align-items: center; gap: 10px; }
+  .name-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 500 !important; white-space: nowrap; }
+  .np-bad { background: #fde3e0; color: #b42318; }
+  .np-wait { background: #fcefc7; color: #8a6500; }
+  .np-good { background: #dcf3e5; color: #17663a; }
+  .row-right .row-meta .row-st, .row-right .row-meta .row-sep { display: none !important; }
+}
+.side-buy { color: #0a8a43 !important; font-weight: 600 !important; }
+/* UX: status in a fixed column — line 2, right, under the amount. Name stays clean; date lives in the details panel */
+.row-pill-r { display: none; }
+@media (min-width: 1041px) {
+  .row-text h3 .name-pill { display: none !important; }
+  .row-right .row-meta { display: none !important; }
+  .row-pill-r { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .row-pill-r .name-pill { display: inline-flex; }
+}
+@media (min-width: 1041px) { .row-pill-r { align-items: center; gap: 10px; } .row-date-d { font-size: 12px; line-height: 16px; font-weight: 400; color: rgba(50, 40, 17, .6); white-space: nowrap; } }
+.meta-date { display: none; }
+@media (min-width: 1041px) { .meta-date { display: inline; } .row-date-d { display: none !important; } }
+/* Phone: same two-line card as desktop — name | amount, details + date | status capsule */
+@media (max-width: 1040px) {
+  .meta-date { display: inline !important; }
+  .row-text .row-status, .row-right .row-meta { display: none !important; }
+  .row-pill-r { display: flex !important; grid-area: date; justify-self: end; align-self: center; margin: 0 !important; }
+  .row-pill-r .row-date-d { display: none !important; }
+  .row-pill-r .name-pill { display: inline-flex !important; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 500 !important; white-space: nowrap; }
+  .np-bad { background: #fde3e0; color: #b42318; } .np-wait { background: #fcefc7; color: #8a6500; } .np-good { background: #dcf3e5; color: #17663a; }
+  .row, .row.has-ddpi { row-gap: 6px !important; }
+  .row-text .row-meta { white-space: normal !important; }
+}
+@media (max-width: 1040px) {
+  .row, .row.has-ddpi { grid-template-areas: "name amount" "meta meta" "pill pill" "ddpi ddpi" !important; }
+  .row-text .row-meta { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis; }
+  .row-pill-r { grid-area: pill !important; justify-self: end !important; margin-top: 6px !important; }
+}
+/* One tag style everywhere (cards + panel header) */
+.chip.tone-bad, .detail .d-head .chip.tone-bad { background: #fde3e0 !important; color: #b42318 !important; }
+.chip.tone-wait, .detail .d-head .chip.tone-wait { background: #fcefc7 !important; color: #8a6500 !important; }
+.chip.tone-good, .detail .d-head .chip.tone-good { background: #dcf3e5 !important; color: #17663a !important; }
+.detail .d-head .chip { padding: 3px 10px !important; font-size: 12px !important; line-height: 16px !important; font-weight: 400 !important; }
+/* Status tags: Regular weight everywhere */
+.name-pill, .chip, .row-status span, [class*="tone-"], .detail .d-head .chip[class*="tone-"], .row-pill-r .name-pill, .row-amount .row-status-d span { font-weight: 400 !important; }
+
+@media (max-width: 1040px) {
+}
+/* Phone: two lines — name | amount, details+date | tag */
+@media (max-width: 1040px) {
+  .row, .row.has-ddpi { grid-template-areas: "name amount" "meta pill" "ddpi ddpi" !important; column-gap: 10px !important; }
+  .row-pill-r { grid-area: pill !important; justify-self: end !important; align-self: center !important; margin-top: 0 !important; }
+  .row-text .row-meta { white-space: normal !important; overflow: visible !important; text-wrap: pretty; }
+}
+.name-date { display: none; }
+@media (max-width: 1040px) {
+  .name-date { display: inline; font-size: 12px; font-weight: 400 !important; color: rgba(50, 40, 17, .6); }
+  .meta-date { display: none !important; }
+  .row-text .row-meta { text-wrap: balance; }
+}
+/* Phone: back to the earlier 3-line card — name | amount, details | date, status pill below */
+@media (max-width: 1040px) {
+  .row, .row.has-ddpi { grid-template-areas: "name amount" "meta date" "status status" "ddpi ddpi" !important; row-gap: 4px !important; }
+  .row:not(.has-ddpi) { grid-template-areas: "name amount" "meta date" "status status" !important; row-gap: 4px !important; }
+  .name-date, .meta-date, .row-pill-r { display: none !important; }
+  .row-right .row-meta { display: block !important; grid-area: date !important; justify-self: end; }
+  .row-right .row-meta .row-st, .row-right .row-meta .row-sep { display: none !important; }
+  .row-text .row-status { display: inline-flex !important; grid-area: status !important; justify-self: start; margin-top: 8px !important; }
+  .row-text .row-status span { display: inline-flex; padding: 3px 12px !important; border-radius: 999px; font-size: 12px !important; line-height: 18px !important; }
+  .row-text .row-meta { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="logo-word">
+      <path fill="currentColor" d="M67.4807 14.1C68.2877 14.5296 68.9583 15.1761 69.4167 15.9665C69.8821 16.7665 70.1187 17.6677 70.1187 18.6782C70.1187 19.704 69.8861 20.6165 69.4167 21.4198C68.9609 22.2141 68.2898 22.8636 67.4807 23.2936C66.6581 23.7405 65.7234 23.9623 64.6801 23.9623C63.6361 23.9623 62.7014 23.7405 61.8787 23.2936C61.0705 22.8625 60.3997 22.2132 59.9427 21.4198C59.4774 20.6159 59.2407 19.7 59.2407 18.6782C59.2407 17.6677 59.4741 16.7631 59.9427 15.9671C60.4011 15.1765 61.0717 14.5298 61.8787 14.1C62.7014 13.6538 63.6361 13.4319 64.6801 13.4319C65.7234 13.4319 66.6547 13.6531 67.4807 14.1ZM62.5774 15.1065C61.9669 15.4447 61.4661 15.9505 61.1341 16.564C60.7887 17.1874 60.6181 17.9008 60.6181 18.6968C60.6181 19.5081 60.7887 20.2255 61.1341 20.853C61.4651 21.467 61.9662 21.9728 62.5774 22.3098C63.1941 22.6555 63.8961 22.828 64.6801 22.828C65.4634 22.828 66.1614 22.6548 66.7827 22.3098C67.3927 21.9714 67.8932 21.466 68.2254 20.853C68.5667 20.2295 68.7414 19.5081 68.7414 18.6968C68.7414 17.8975 68.5707 17.1874 68.2254 16.564C67.8934 15.9506 67.3929 15.445 66.7827 15.1065C66.1654 14.7615 65.4634 14.5883 64.6801 14.5883C63.8961 14.5883 63.1934 14.7615 62.5774 15.1065ZM72.7334 9.12427H74.1147V23.9244H72.7334V9.12427ZM87.6734 9.12427V23.925H86.2927V21.5324C85.8814 22.3171 85.3034 22.9259 84.5621 23.3575C83.8214 23.7892 82.9561 24.007 81.9667 24.007C80.9501 24.007 80.0427 23.7818 79.2467 23.3316C78.4602 22.8892 77.817 22.2308 77.3934 21.4345C76.9547 20.6238 76.7334 19.7073 76.7334 18.6822C76.7334 17.6564 76.9581 16.7478 77.4047 15.9478C77.836 15.1629 78.4781 14.5139 79.2587 14.0741C80.0501 13.6231 80.9467 13.3946 81.9474 13.3946C82.9367 13.3946 83.8054 13.6118 84.5541 14.0514C85.2982 14.4849 85.9027 15.1222 86.2961 15.8879V9.12427H87.6734ZM84.3181 22.3171C84.9274 21.9719 85.4294 21.4652 85.7687 20.853C86.1181 20.2295 86.2927 19.5155 86.2927 18.7195C86.2927 17.9201 86.1181 17.2061 85.7687 16.5746C85.4301 15.956 84.9284 15.4419 84.3181 15.0879C83.7007 14.7275 82.9987 14.551 82.2154 14.551C81.4314 14.551 80.7334 14.7308 80.1121 15.0879C79.4983 15.4415 78.9928 15.9557 78.6501 16.5753C78.2927 17.2061 78.1147 17.9235 78.1147 18.7201C78.1147 19.5155 78.2887 20.2295 78.6381 20.853C78.9785 21.4684 79.4854 21.9758 80.1007 22.3171C80.7254 22.6701 81.4314 22.8466 82.2114 22.8466C82.9987 22.8466 83.6967 22.6701 84.3181 22.3171ZM99.4441 14.9793C100.324 16.0078 100.728 17.3973 100.658 19.1404H91.6541C91.7507 20.2595 92.1774 21.1567 92.9301 21.8441C93.6867 22.5276 94.6214 22.8733 95.7314 22.8733C96.4181 22.8733 97.0581 22.7534 97.6474 22.5129C98.2211 22.2837 98.7405 21.937 99.1721 21.4951L99.9561 22.2538C99.4245 22.8044 98.7819 23.2358 98.0707 23.5194C97.3374 23.8191 96.5267 23.9657 95.6501 23.9657C94.6061 23.9657 93.6787 23.7445 92.8681 23.2976C92.0709 22.8657 91.411 22.2191 90.9634 21.4312C90.5014 20.6312 90.2727 19.7219 90.2727 18.6968C90.2727 17.687 90.5014 16.7784 90.9634 15.9745C91.4093 15.1832 92.0695 14.5336 92.8681 14.1C93.6787 13.6538 94.5907 13.4319 95.6074 13.4319C97.2827 13.4319 98.5634 13.9462 99.4441 14.9793ZM99.4207 18.1C99.3507 17.0109 98.9781 16.143 98.2994 15.4975C97.6207 14.8514 96.7281 14.5284 95.6301 14.5284C94.5441 14.5284 93.6367 14.8547 92.9107 15.5049C92.1814 16.1583 91.7627 17.0222 91.6541 18.1H99.4207ZM111.815 14.521C112.549 15.2457 112.917 16.2409 112.917 17.5025V23.9244H111.517V17.8222C111.517 16.8377 111.233 16.0644 110.671 15.5089C110.109 14.9493 109.325 14.6709 108.32 14.6709C107.207 14.6862 106.318 15.0166 105.651 15.67C104.984 16.3235 104.603 17.1988 104.507 18.3025V23.9284H103.125V13.4732H104.506V15.9065C104.879 15.0952 105.421 14.4831 106.143 14.0701C106.865 13.6571 107.741 13.4466 108.77 13.4319C110.069 13.4319 111.081 13.7963 111.815 14.521H111.815ZM125.902 11.1859C126.875 11.9898 127.365 13.1309 127.365 14.607C127.365 16.1357 126.876 17.3187 125.902 18.1599C124.929 18.9972 123.547 19.4182 121.759 19.4182H117.864V23.9244H116.44V9.98021H121.755C123.543 9.98021 124.925 10.3825 125.902 11.1859ZM124.882 17.27C125.631 16.6652 126.003 15.7899 126.003 14.6482C126.003 13.5332 125.631 12.6806 124.889 12.0951C124.149 11.5089 123.081 11.2158 121.696 11.2158H117.864V18.1793H121.697C123.07 18.1793 124.133 17.8788 124.882 17.27ZM130.93 9.79303C131.108 9.97288 131.197 10.1947 131.197 10.4611C131.197 10.7276 131.104 10.9534 130.918 11.1406C130.731 11.3284 130.511 11.419 130.247 11.419C129.971 11.419 129.743 11.3251 129.557 11.1412C129.37 10.9534 129.277 10.7282 129.277 10.4618C129.277 10.1947 129.37 9.97288 129.557 9.79303C129.648 9.70397 129.756 9.63414 129.875 9.58768C129.993 9.54122 130.12 9.51908 130.247 9.5226C130.523 9.5226 130.751 9.61252 130.93 9.79303ZM129.549 13.4732H130.93V23.9244H129.549V13.4732ZM55.5707 21.5517C54.9912 21.9514 54.3559 22.2639 53.6854 22.4789C53.0226 22.6951 52.33 22.8066 51.6327 22.8093C50.5194 22.8093 49.4914 22.5469 48.5527 22.0207C47.6101 21.4951 46.8654 20.785 46.3181 19.8878C45.7674 18.9899 45.4954 18.0027 45.4954 16.925C45.4954 15.8619 45.7714 14.8854 46.3181 13.9915C46.8651 13.1037 47.632 12.3719 48.5447 11.8666C49.4801 11.3404 50.5041 11.0773 51.6134 11.0773C52.4361 11.0773 53.2354 11.2198 54.0034 11.5056C54.7557 11.7807 55.4482 12.1974 56.0434 12.7332L56.8667 11.7574C56.1493 11.1513 55.3293 10.678 54.4454 10.3599C53.5378 10.0294 52.5794 9.86035 51.6134 9.86031C50.2401 9.86031 48.9714 10.176 47.8114 10.8068C46.6514 11.4376 45.7321 12.2942 45.0614 13.3713C44.3861 14.4511 44.0527 15.6334 44.0527 16.9217C44.0527 18.2139 44.3901 19.4042 45.0614 20.4933C45.7314 21.5817 46.6441 22.449 47.7914 23.0871C48.9401 23.7252 50.1927 24.0443 51.5514 24.0443C52.5127 24.0443 53.4554 23.8831 54.3827 23.556C55.3101 23.2296 56.1247 22.7827 56.8227 22.2078V18.3211H55.5661V21.5511H55.5701L55.5707 21.5517Z"/>
+      <path fill="currentColor" d="M51.1094 18.3258H56.8274V16.9923H51.1094V18.3258Z"/>
+    </g>
+    <g id="logo-mark" fill="#EC9B26">
+      <path d="M15.3859 1.27823L16.5259 0.183823C16.5797 0.132141 16.6431 0.0916263 16.7126 0.0646276C16.7821 0.0376289 16.8563 0.0246836 16.9308 0.0265424C17.0053 0.0284013 17.0788 0.0450272 17.1468 0.0754563C17.2149 0.105885 17.2762 0.149512 17.3273 0.203806L26.7939 10.1634C27.0119 10.3898 27.0006 10.7495 26.7746 10.9693L25.6346 12.0637C25.5809 12.1153 25.5175 12.1558 25.4481 12.1827C25.3787 12.2096 25.3046 12.2225 25.2301 12.2207C25.1556 12.2188 25.0823 12.2022 25.0143 12.1719C24.9463 12.1415 24.885 12.098 24.8339 12.0438L15.3673 2.08355C15.3154 2.02953 15.2747 1.96579 15.2475 1.896C15.2204 1.8262 15.2074 1.75172 15.2091 1.67687C15.2109 1.60201 15.2276 1.52824 15.258 1.45983C15.2885 1.39141 15.3315 1.32969 15.3859 1.27823Z"/>
+      <path d="M18.2142 3.72949L19.3035 4.87852C19.5208 5.10499 19.5095 5.46469 19.2835 5.6845L13.5235 11.2198C13.4697 11.2713 13.4062 11.3117 13.3368 11.3386C13.2673 11.3655 13.1932 11.3784 13.1187 11.3765C13.0442 11.3747 12.9708 11.3581 12.9027 11.3278C12.8347 11.2974 12.7733 11.254 12.7222 11.1998L11.6335 10.0508C11.5294 9.94117 11.473 9.79476 11.4767 9.64367C11.4805 9.49258 11.5441 9.34915 11.6535 9.24481L17.4128 3.71017C17.5217 3.60682 17.6672 3.55087 17.8173 3.55462C17.9674 3.55837 18.1099 3.6215 18.2135 3.73016L18.2142 3.72949ZM22.2362 7.96323L23.3248 9.11226C23.5428 9.33873 23.5315 9.69843 23.3055 9.91758L15.7642 17.1534C15.7104 17.205 15.647 17.2455 15.5775 17.2724C15.508 17.2994 15.4338 17.3123 15.3593 17.3104C15.2848 17.3086 15.2114 17.292 15.1433 17.2616C15.0753 17.2312 15.0139 17.1877 14.9628 17.1335L13.8728 15.9851C13.7691 15.8754 13.7129 15.7292 13.7167 15.5783C13.7204 15.4274 13.7837 15.2842 13.8928 15.1798L21.4348 7.94325C21.4883 7.89116 21.5517 7.85028 21.6212 7.82302C21.6907 7.79577 21.765 7.78268 21.8397 7.78455C21.9144 7.78641 21.9879 7.80318 22.056 7.83386C22.1241 7.86455 22.1853 7.90854 22.2362 7.96323ZM36.3542 15.297L37.4668 16.4227C37.5726 16.5305 37.6314 16.6756 37.6307 16.8265C37.6299 16.9775 37.5696 17.122 37.4628 17.2287L27.7428 26.9385C27.6901 26.9911 27.6275 27.0328 27.5586 27.0611C27.4897 27.0894 27.4158 27.1038 27.3413 27.1034C27.2668 27.103 27.1931 27.0879 27.1245 27.0589C27.0559 27.0299 26.9937 26.9876 26.9415 26.9345L25.8295 25.8088C25.7234 25.7011 25.6643 25.556 25.6651 25.4049C25.6658 25.2539 25.7264 25.1093 25.8335 25.0028L35.5535 15.2937C35.6063 15.2414 35.6689 15.2 35.7378 15.1719C35.8066 15.1438 35.8803 15.1296 35.9547 15.1299C36.029 15.1303 36.1026 15.1453 36.1711 15.1741C36.2397 15.2029 36.3019 15.2442 36.3542 15.297Z"/>
+      <path d="M33.9737 18.1899L32.8537 19.3076C32.8011 19.3604 32.7385 19.4022 32.6695 19.4306C32.6006 19.459 32.5267 19.4735 32.4522 19.4731C32.3776 19.4727 32.3039 19.4575 32.2352 19.4285C32.1666 19.3994 32.1044 19.3569 32.0523 19.3036L26.3457 13.5338C26.2397 13.4263 26.1808 13.2811 26.1817 13.1302C26.1825 12.9793 26.2432 12.8349 26.3503 12.7285L27.4703 11.6108C27.5229 11.558 27.5855 11.5162 27.6545 11.4878C27.7234 11.4594 27.7973 11.4449 27.8718 11.4453C27.9464 11.4457 28.0201 11.4609 28.0888 11.49C28.1574 11.5191 28.2196 11.5615 28.2717 11.6148L33.977 17.3846C34.0821 17.4925 34.1407 17.6373 34.1401 17.7879C34.1394 17.9385 34.0797 18.0828 33.9737 18.1899ZM29.843 22.3177L28.723 23.4354C28.6704 23.4883 28.6079 23.5301 28.539 23.5586C28.4701 23.5871 28.3962 23.6016 28.3216 23.6013C28.2471 23.601 28.1733 23.5858 28.1047 23.5568C28.036 23.5278 27.9738 23.4854 27.9217 23.4321L20.5703 15.9997C20.4645 15.8922 20.4055 15.7471 20.4063 15.5963C20.407 15.4454 20.4674 15.301 20.5743 15.1944L21.6943 14.0767C21.7469 14.0239 21.8095 13.9821 21.8785 13.9537C21.9474 13.9253 22.0213 13.9109 22.0958 13.9112C22.1704 13.9116 22.2441 13.9268 22.3128 13.9559C22.3814 13.985 22.4436 14.0274 22.4957 14.0807L29.847 21.5117C29.9519 21.6198 30.0102 21.7647 30.0095 21.9152C30.0087 22.0658 29.949 22.2107 29.843 22.3177Z"/>
+      <path d="M22.5467 36.5309L21.4147 37.6367C21.3616 37.6889 21.2987 37.73 21.2295 37.7578C21.1604 37.7855 21.0865 37.7992 21.012 37.7982C20.9375 37.7971 20.864 37.7813 20.7957 37.7516C20.7273 37.722 20.6656 37.679 20.614 37.6253L11.0413 27.7664C10.9365 27.6578 10.8788 27.5122 10.8809 27.3614C10.883 27.2105 10.9448 27.0666 11.0527 26.9611L12.1853 25.856C12.2384 25.8037 12.3014 25.7624 12.3706 25.7346C12.4398 25.7069 12.5138 25.6931 12.5884 25.6941C12.6629 25.6952 12.7366 25.7111 12.8049 25.7408C12.8733 25.7705 12.9351 25.8135 12.9867 25.8673L22.5587 35.7256C22.6634 35.8344 22.7208 35.9802 22.7186 36.1311C22.7163 36.282 22.6546 36.4259 22.5467 36.5316V36.5309Z"/>
+      <path d="M19.6916 34.111L18.5916 32.9733C18.4866 32.8649 18.4288 32.7193 18.4309 32.5683C18.4331 32.4174 18.4949 32.2735 18.603 32.168L24.3943 26.4882C24.4475 26.436 24.5105 26.3949 24.5797 26.3672C24.6489 26.3395 24.7229 26.3258 24.7975 26.3269C24.872 26.3281 24.9456 26.3439 25.0139 26.3737C25.0823 26.4034 25.144 26.4464 25.1956 26.5002L26.2956 27.6372C26.5136 27.8637 26.5096 28.2234 26.2843 28.4432L20.493 34.1224C20.3847 34.2261 20.2399 34.283 20.09 34.2809C19.94 34.2788 19.7969 34.2178 19.6916 34.111ZM15.6276 29.9206L14.527 28.7829C14.4219 28.6744 14.3641 28.5288 14.3663 28.3779C14.3684 28.227 14.4302 28.083 14.5383 27.9776L22.0023 20.6598C22.0554 20.6076 22.1184 20.5664 22.1876 20.5386C22.2568 20.5109 22.3308 20.4972 22.4053 20.4982C22.4799 20.4993 22.5535 20.5151 22.6218 20.5448C22.6902 20.5745 22.752 20.6174 22.8036 20.6711L23.9036 21.8088C24.1216 22.0353 24.1176 22.395 23.8923 22.6148L16.4283 29.9313C16.3752 29.9835 16.3123 30.0246 16.2432 30.0524C16.174 30.0801 16.1001 30.0938 16.0256 30.0928C15.9511 30.0917 15.8776 30.0759 15.8093 30.0462C15.741 30.0166 15.6792 29.9743 15.6276 29.9206Z"/>
+      <path d="M1.47801 22.2311L0.377343 21.0974C0.272418 20.9888 0.214731 20.8431 0.216853 20.6921C0.218976 20.5411 0.280737 20.3971 0.388677 20.2915L10.198 10.6723C10.2512 10.6201 10.3142 10.579 10.3834 10.5513C10.4526 10.5236 10.5266 10.5099 10.6012 10.511C10.6757 10.5122 10.7493 10.528 10.8176 10.5578C10.886 10.5875 10.9477 10.6305 10.9993 10.6843L12.0993 11.8173C12.318 12.0438 12.314 12.4035 12.088 12.6233L2.28001 22.2418C2.22687 22.294 2.16388 22.3352 2.0947 22.3629C2.02552 22.3907 1.95151 22.4044 1.87698 22.4034C1.80244 22.4023 1.72885 22.3865 1.66048 22.3568C1.59211 22.3271 1.53032 22.2842 1.47868 22.2305L1.47801 22.2311Z"/>
+      <path d="M3.81836 19.4282L4.95036 18.3224C5.00346 18.2701 5.06643 18.2289 5.13562 18.2011C5.20481 18.1733 5.27884 18.1595 5.3534 18.1606C5.42796 18.1616 5.50157 18.1775 5.56994 18.2072C5.63832 18.2369 5.7001 18.28 5.75169 18.3338L11.539 24.2874C11.757 24.5138 11.753 24.8735 11.5277 25.0927L10.3957 26.1984C10.3426 26.2507 10.2796 26.292 10.2104 26.3198C10.1412 26.3475 10.0672 26.3613 9.99266 26.3603C9.91809 26.3592 9.84449 26.3434 9.77611 26.3136C9.70773 26.2839 9.64595 26.2409 9.59436 26.1871L3.80703 20.2335C3.70386 20.1239 3.64736 19.9786 3.64947 19.8282C3.65159 19.6778 3.71215 19.5348 3.81836 19.4282ZM8.05436 15.273L9.18569 14.1666C9.23883 14.1144 9.30182 14.0732 9.371 14.0455C9.44019 14.0177 9.51419 14.004 9.58873 14.0051C9.66326 14.0061 9.73685 14.0219 9.80522 14.0516C9.87359 14.0813 9.93539 14.1242 9.98703 14.1779L17.2684 21.6796C17.373 21.7884 17.4305 21.9341 17.4282 22.085C17.426 22.236 17.3642 22.3799 17.2564 22.4856L16.1244 23.5913C16.0713 23.6435 16.0083 23.6847 15.9392 23.7124C15.87 23.7402 15.796 23.7539 15.7215 23.7528C15.647 23.7516 15.5735 23.7357 15.5052 23.706C15.4369 23.6762 15.3752 23.6331 15.3237 23.5793L8.04236 16.0777C7.93841 15.9687 7.88143 15.8234 7.88367 15.6729C7.88591 15.5224 7.94721 15.3788 8.05436 15.273Z"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="nav-left">
+    <svg width="132" height="40" viewBox="0 0 132 40" style="color:#fff" role="img" aria-label="GoldenPi"><use href="#logo-word"/><use href="#logo-mark"/></svg>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#">Bonds</a><a href="#">FD</a><a href="#">Bond Utsav</a><a href="#">Refer &amp; Earn</a>
+    </nav>
+  </div>
+  <div class="nav-right">
+    <div class="search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#edc967" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Search for bonds, FD or IPO
+    </div>
+    <div class="nav-actions">
+      <button class="pill-btn" aria-label="Notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
+      <button class="pill-btn wide"><img src="assets/portfolio-icon.png" width="29" height="28" alt="" style="mix-blend-mode: lighten">Portfolio</button>
+      <div class="avatar-in">IN</div>
+    </div>
+  </div>
+</header>
+
+<header class="mobile-bar">
+  <svg width="112" height="34" viewBox="0 0 132 40" style="color:#fff" role="img" aria-label="GoldenPi"><use href="#logo-word"/><use href="#logo-mark"/></svg>
+  <div class="mb-actions">
+    <button class="mb-btn" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#edc967" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+    <button class="mb-btn" aria-label="Notifications, 1 new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="mb-dot"></span></button>
+    <div class="avatar-in">IN</div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a><span aria-hidden="true">›</span><a href="#">Profile</a><span aria-hidden="true">›</span><span aria-current="page">My Orders</span></nav>
+
+  <div class="content orders-grid">
+    <div class="left">
+    <div class="head">
+      <a class="back" href="#" aria-label="Back to profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#322811" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <h1 id="page-title">My Orders</h1>
+    </div>
+    <div class="tabs-row">
+      <div class="tabs" role="tablist" aria-label="Order type" id="tabs"></div>
+    </div>
+      <main class="main">
+        <section class="group" aria-labelledby="ongoing-title">
+          <h2 id="ongoing-title">Ongoing</h2>
+          <div class="group" id="ongoing"></div>
+        </section>
+        <section class="group" aria-labelledby="past-title">
+          <h2 id="past-title">Past</h2>
+          <div class="group" id="past"></div>
+        </section>
+      </main>
+      <section class="detail-page" id="detail-page" aria-label="Order details"></section>
+      <div class="pay-dock" id="pay-dock" hidden></div>
+    </div>
+    <div class="right-col">
+      <aside class="detail-rail" id="panel" aria-label="Order details"></aside>
+    <section class="help-banner" aria-labelledby="help-title">
+      <div class="help-text">
+        <h2 id="help-title">Need Help? <svg class="help-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1" stroke="#D4A72C" stroke-width="2.2" stroke-linecap="round"/><rect x="2.5" y="12" width="5" height="7" rx="2.2" fill="#E6B325"/><rect x="16.5" y="12" width="5" height="7" rx="2.2" fill="#E6B325"/><path d="M19 19c0 1.7-1.6 2.5-4 2.5" stroke="#B38600" stroke-width="1.6" stroke-linecap="round"/><circle cx="13.5" cy="21.5" r="1.3" fill="#322811"/></svg></h2>
+        <p>Questions about an order? Our team is here to help.</p>
+        <a class="help-btn" href="#">Contact Us <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#322811" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+      <img src="assets/help-illustration.png" alt="" width="156" height="128">
+    </section>
+    </div>
+  </div>
+
+</div>
+
+<dialog class="sheet" id="sheet" aria-label="Order details">
+  <button class="sheet-close" id="sheet-close" aria-label="Close details"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#322811" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="sheet-body"></div>
+</dialog>
+
+<dialog class="sheet bond-sheet" id="bond-sheet" aria-labelledby="bond-title">
+  <button class="sheet-close" id="bond-close" aria-label="Close details"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#322811" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="bond-body"></div>
+</dialog>
+
+<script>
+/* Sample orders for the design. Issuers, logos, payouts, returns and minimum amounts are from goldenpi.com;
+   order IDs, dates, statuses and placeholder ISINs are examples. Logos load from GoldenPi's image store. */
+const ICONS = {
+  bad: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  wait: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  good: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4 10-11"/></svg>'
+};
+const ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#322811" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+const DOWN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#322811" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+const CHEV = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#514834" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>';
+const LOCK = "assets/ddpi-lock.png";
+const TRASH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+const LOGO = "https://s3.ap-south-1.amazonaws.com/production.goldenpi.com/static/images/logos/";
+const ORDERS = {
+  bonds: { label: "Bonds",
+    ongoing: [
+      { id: "GP-48231", logo: "assets/logo-gp-48231.jpg", mark: "NEOGROWTH", logoBg: "#000", name: "Neogrowth", isin: "INE814O07600", payout: "Quarterly", tenure: "13 Months",
+        side: "BUY", ytm: "XIRR 13.25%", units: "2 Units", amount: 202882.04, day: "2 Nov'26", time: "10:42 AM", tone: "bad", status: "Failed", event: "Payment failed",
+        note: "Any amount debited will be refunded in 3–4 days.", checkout: true },
+      { id: "GP-48245", logo: "assets/logo-gp-48245.png", mark: "D", name: "Dishman", isin: "INE385W07075", payout: "Monthly", tenure: "9 Months",
+        side: "Early Sell", ytm: "YTC 11.7%", units: "1 Unit", amount: 99169.60, day: "16 Nov'26", time: "11:10 AM", tone: "wait", status: "Authorisation pending", event: "Activate DDPI for your Early Sell",
+        note: "Please complete DDPI soon for smooth execution of your Early Sell transaction.", ddpi: true, cancel: true },
+      { id: "GP-48213", logo: "assets/logo-gp-48213.jpg", mark: "UNIFINZ", name: "Unifinz", isin: "INE000X00000", payout: "Monthly", tenure: "24 Months",
+        side: "BUY", ytm: "XIRR 13.33%", units: "1 Unit", amount: 29357.94, day: "1 Nov'26", time: "4:15 PM", tone: "wait", status: "Processing", event: "Payment received",
+        note: "Your units will be credited to your demat account within 2–3 working days." }
+    ],
+    past: [
+      { id: "GP-47102", logo: "assets/logo-gp-47102.png", mark: "AKARA", name: "Akara", isin: "INE000X00000", payout: "Monthly", tenure: "18 Months",
+        side: "BUY", ytm: "XIRR 13%", units: "1 Unit", amount: 29550.93, day: "4 Oct'26", time: "11:10 AM", tone: "good", status: "Settled", event: "Deal settled",
+        note: "Units credited to demat on 5 Oct'26.", action: "Deal Sheet" },
+      { id: "GP-46903", logo: "assets/logo-gp-46903.png", mark: "ORANGE", name: "Orange Retail", isin: "INE000X00000", payout: "Monthly", tenure: "24 Months",
+        side: "BUY", ytm: "XIRR 13.23%", units: "1 Unit", amount: 29592.92, day: "21 Sep'26", time: "9:12 AM", tone: "bad", status: "Cancelled", event: "Order cancelled",
+        note: "Your amount was refunded to your bank account on 23 Sep'26." }
+    ] },
+  ipo: { label: "IPO",
+    ongoing: [
+      { id: "GP-48177", logo: "assets/logo-gp-48177.jpg", mark: "KEERTANA", name: "Keertana", isin: "INE000X00000", payout: "Monthly", tenure: "24 Months",
+        side: "APPLY", ytm: "Yield 12%", units: "10 Units", amount: 10000, day: "30 Oct'26", time: "4:20 PM", tone: "wait", status: "Pending", event: "Payment pending",
+        note: "Complete your payment to confirm this application.", checkout: true }
+    ],
+    past: [
+      { id: "GP-45210", logo: "assets/logo-gp-45210.jpg", mark: "MAHAVEER", name: "Mahaveer", isin: "INE000X00000", payout: "Quarterly", tenure: "36 Months",
+        side: "APPLY", ytm: "Yield 11.73%", units: "1 Unit", amount: 9444.08, day: "8 Aug'26", time: "1:05 PM", tone: "good", status: "Allotted", event: "Units allotted",
+        note: "Units credited to demat on 20 Aug'26.", action: "Deal Sheet" }
+    ] },
+  fd: { label: "FD",
+    ongoing: [],
+    past: [
+      { id: "GP-47688", logo: "assets/logo-gp-47688.png", mark: "UNITY", name: "Unity Bank FD", isin: "Fixed Deposit", payout: "On Maturity", tenure: "12 Months",
+        side: "FD", ytm: "8.5%", units: "12 Months", amount: 100000, day: "2 Oct'26", time: "3:30 PM", tone: "good", status: "Booked", event: "FD booked",
+        note: "Your FD matures on 3 Oct'27.", action: "FD Receipt" }
+    ] }
+};
+/* Status tags are always sentence case, whatever the data says */
+Object.values(ORDERS).forEach(g => [...g.ongoing, ...g.past].forEach(o => { o.status = o.status.charAt(0).toUpperCase() + o.status.slice(1).toLowerCase(); }));
+const logo = o => o.logo
+  ? `<div class="mark has-logo"${o.logoBg ? ` style="--logo-bg:${o.logoBg}"` : ""} data-initial="${o.name[0]}"><img src="${o.logo}" alt="" onerror="this.parentNode.classList.add('no-logo');this.remove()"></div>`
+  : o.mark.length === 1 ? `<div class="mark no-logo" aria-hidden="true" data-initial="${o.mark}"></div>`
+  : `<div class="mark" aria-hidden="true">${o.mark}</div>`;
+const ddpi = (o, opts = {}) => `<div class="ddpi${opts.stacked ? " stacked" : ""}">
+    <img src="${LOCK}" alt="" width="48" height="48">
+    <div class="ddpi-copy"><strong>${o.event}</strong><span class="ddpi-note">${o.note}</span></div>
+    ${opts.button === false ? "" : `<a class="ddpi-link" href="#" data-ddpi="${o.id}">Activate DDPI <span aria-hidden="true">→</span></a>`}
+  </div>`;
+const money = n => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const isPhoneLayout = () => matchMedia("(max-width: 1040px)").matches;
+let tab = "bonds";
+let selected = ORDERS.bonds.ongoing[0].id;
+
+const row = o => `<article class="row ${o.id === selected ? "selected" : ""}${o.ddpi ? " has-ddpi" : ""}" data-id="${o.id}" data-tone="${o.tone}">
+    ${logo(o)}
+    <button class="row-text" data-id="${o.id}" aria-label="View details for ${o.name}">
+      <h3>${o.name}<span class="name-pill np-${o.tone}">${o.status}</span><span class="name-date"> · ${o.day}</span></h3>
+      <div class="row-meta">${o.side === "BUY" ? '<span class="side-buy">BUY</span>' : o.side} • ${o.units} • ${o.ytm.replace("XIRR", "YTM")}<span class="meta-date"> • ${o.day}</span></div>
+      <span class="row-status"><span class="tone-${o.tone}">${o.status}</span></span>
+    </button>
+    <div class="row-right">
+      <div class="row-amount">${rowMoney(o.amount)}<span class="row-status row-status-d"><span class="tone-${o.tone}">${o.status}</span></span><span class="row-cta" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></div>
+      <div class="row-meta"><span class="row-st st-${o.tone}">${o.status}</span><span class="row-sep"> · </span>${o.day}<span class="row-time">, ${o.time}</span></div>
+      <div class="row-pill-r"><span class="row-date-d">${o.day}</span><span class="name-pill np-${o.tone}">${o.status}</span></div>
+    </div>
+    ${o.ddpi ? ddpi(o) : ""}
+  </article>`;
+
+const rowMoney = n => "₹ " + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+const detail = o => `<div class="detail">
+    <div class="d-head">
+      ${logo(o)}
+      <div class="bond-text">
+        <h3>${o.name}</h3>
+        <button class="view-link" data-bond="${o.id}">View details</button>
+      </div>
+      <span class="chip tone-${o.tone}">${o.status}</span>
+    </div>
+    <div class="d-amount">${money(o.amount)}</div>
+    <div class="d-meta">${o.units} • ${o.ytm.replace("XIRR", "YTM")}${o.side === "FD" ? "" : " • " + o.tenure}</div>
+    ${o.ddpi ? ddpi(o, { stacked: true }) : `<div class="d-status">
+      <div class="d-status-head"><strong>${o.event}</strong><span class="d-status-date">${o.day}, ${o.time}</span></div>
+      <p>${o.note.replace(/(\d)–(\d)( working)? days/, '<span class="nowrap">$1–$2$3 days</span>')}</p>
+    </div>`}
+    ${o.ddpi ? `<a class="pay-now ddpi-cta" href="#" data-ddpi="${o.id}">Activate DDPI ${ARROW}</a>` : ""}
+    ${o.cancel ? `<a class="d-cancel" href="#">${TRASH} Cancel order</a>` : ""}
+    ${o.checkout ? `<a class="pay-now" href="confirm-order.html">Checkout ${ARROW}</a>` : ""}
+    ${o.action ? `<button class="pay-outline">${o.action} ${DOWN}</button>` : ""}
+    <details class="more">
+      <summary>Order details <span class="more-icon">${CHEV}</span></summary>
+      <dl>
+        <dt>Order ID</dt><dd>${o.id}</dd>
+        <dt>${o.side === "FD" ? "Type" : "ISIN"}</dt><dd>${o.isin}</dd>
+        <dt>Interest payout</dt><dd>${o.payout}</dd>
+        <dt>Tenure</dt><dd>${o.tenure}</dd>
+      </dl>
+    </details>
+  </div>`;
+
+const bondDetails = o => `<div class="bond-pad">
+    <h2 id="bond-title">${o.name}</h2>
+    <div class="detail-meta">${o.isin}</div>
+    <div class="bond-grid">
+      <div><span>Returns</span><strong>${o.ytm}</strong></div>
+      <div><span>Interest Payout</span><strong>${o.payout}</strong></div>
+      <div><span>Tenure</span><strong>${o.tenure}</strong></div>
+      <div><span>Quantity</span><strong>${o.units}</strong></div>
+    </div>
+  </div>`;
+
+const detailPage = o => `
+  <div class="dp-card">
+    <div class="dp-head">
+      ${logo(o)}
+      <div class="dp-head-text">
+        <h2 class="dp-name">${o.name}</h2>
+        <button class="dp-link" data-bond="${o.id}">View details</button>
+      </div>
+      <span class="chip tone-${o.tone}">${o.status}</span>
+    </div>
+    <div class="dp-amount">${money(o.amount)}</div>
+    <div class="dp-meta">${o.units} • ${o.ytm.replace("XIRR", "YTM")}${o.side === "FD" ? "" : " • " + o.tenure}</div>
+  </div>
+  <div class="dp-card">
+    ${o.ddpi ? ddpi(o, { stacked: true, button: false }) : `<div class="dp-status-head"><strong>${o.event}</strong><span>${o.day}, ${o.time}</span></div>
+    <p class="dp-note">${o.note.replace(/(\d)–(\d)( working)? days/, '<span class="nowrap">$1–$2$3 days</span>')}</p>`}
+    ${o.cancel ? `<a class="d-cancel" href="#">${TRASH} Cancel order</a>` : ""}
+  </div>
+  <details class="dp-card dp-more">
+    <summary>Order details <span class="more-icon">${CHEV}</span></summary>
+    <dl class="dp-list">
+      <dt>Order ID</dt><dd>${o.id}</dd>
+      <dt>${o.side === "FD" ? "Type" : "ISIN"}</dt><dd>${o.isin}</dd>
+      <dt>Interest payout</dt><dd>${o.payout}</dd>
+      <dt>Tenure</dt><dd>${o.tenure}</dd>
+    </dl>
+  </details>
+  ${o.action ? `<button class="pay-outline dp-action">${o.action} ${DOWN}</button>` : ""}`;
+
+const allInTab = () => [...ORDERS[tab].ongoing, ...ORDERS[tab].past];
+const findOrder = id => {
+  for (const [k, v] of Object.entries(ORDERS)) {
+    const o = [...v.ongoing, ...v.past].find(x => x.id === id);
+    if (o) return { tab: k, order: o };
+  }
+  return null;
+};
+let openedOrder = null;
+function readLocation() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const id = hash.get("order") || (location.hash ? null : query.get("order"));
+  const tabParam = hash.get("tab") || query.get("tab");
+  openedOrder = id ? findOrder(id) : null;
+  if (openedOrder) { tab = openedOrder.tab; selected = openedOrder.order.id; }
+  else if (ORDERS[tabParam]) { tab = tabParam; selected = allInTab()[0] ? allInTab()[0].id : null; }
+}
+readLocation();
+const current = () => allInTab().find(o => o.id === selected);
+
+function render() {
+  const d = ORDERS[tab];
+  document.getElementById("tabs").innerHTML = Object.entries(ORDERS).map(([k, v]) =>
+    `<button class="tab" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${k === tab}">${v.label}</button>`).join("");
+  document.getElementById("ongoing").innerHTML = d.ongoing.length ? d.ongoing.map(row).join("") : `<div class="none">You have no ongoing ${d.label} orders.</div>`;
+  document.getElementById("past").innerHTML = d.past.length ? d.past.map(row).join("") : `<div class="none">You have no past ${d.label} orders.</div>`;
+  document.getElementById("panel").innerHTML = current() ? detail(current()) : "";
+  const pageView = Boolean(openedOrder) && isPhoneLayout();
+  document.body.classList.toggle("detail-view", pageView);
+  document.getElementById("page-title").textContent = pageView ? "Order details" : "My Orders";
+  document.getElementById("detail-page").innerHTML = pageView ? detail(openedOrder.order) : "";
+  const dock = document.getElementById("pay-dock");
+  const showDock = pageView && Boolean(openedOrder.order.checkout || openedOrder.order.ddpi);
+  dock.hidden = !showDock;
+  dock.innerHTML = !showDock ? "" : openedOrder.order.ddpi
+    ? `<a class="ddpi-btn" href="#" data-ddpi="${openedOrder.order.id}">Activate DDPI</a>`
+    : `<a class="pay-now" href="confirm-order.html">Checkout ${ARROW}</a>`;
+  document.body.classList.toggle("has-dock", showDock);
+  const back = document.querySelector(".head .back");
+  back.setAttribute("href", pageView ? "#tab=" + tab : "#");
+  back.setAttribute("aria-label", pageView ? "Back to My Orders" : "Back to profile");
+}
+
+const sheet = document.getElementById("sheet");
+document.addEventListener("click", e => {
+  if (e.target.closest('a[href="#"]')) e.preventDefault();
+  if (openedOrder && isPhoneLayout() && e.target.closest(".head .back")) {
+    e.preventDefault();
+    if (cameFromList) history.back();
+    else location.hash = "tab=" + tab;
+    return;
+  }
+  const t = e.target.closest("[data-tab]");
+  if (t) {
+    tab = t.dataset.tab;
+    selected = allInTab()[0].id;
+    render();
+    document.getElementById("tab-" + tab).focus();
+    return;
+  }
+  if (e.target.closest("#sheet-close") || e.target === sheet) { sheet.close(); return; }
+  const bondSheet = document.getElementById("bond-sheet");
+  if (e.target.closest("#bond-close") || e.target === bondSheet) { bondSheet.close(); return; }
+  if (e.target.closest("[data-bond]")) {
+    document.getElementById("bond-body").innerHTML = bondDetails(current());
+    bondSheet.showModal();
+    return;
+  }
+  if (e.target.closest("a")) return;
+  const r = e.target.closest(".row");
+  if (r) {
+    selected = r.dataset.id;
+    render();
+    if (isPhoneLayout()) {
+      cameFromList = true;
+      location.hash = "order=" + encodeURIComponent(selected);
+    }
+  }
+});
+let cameFromList = false;
+addEventListener("hashchange", () => {
+  readLocation();
+  if (!openedOrder) cameFromList = false;
+  render();
+  scrollTo(0, 0);
+});
+render();
+addEventListener("resize", () => { if (openedOrder) render(); });
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ Old versions, rejected options, original inputs and PNG renders. **Don't build o
 | `profile/source/` | Inputs for profile v2: desktop v61, mobile v25. |
 | `sell-anytime/` | `source/`: the original Sell Anytime prototype, plus the 5 goldenpi.com pages the tokens came from. `renders/`: PNGs. |
 | `risk-o-meter/` | `source/`: desktop and mobile accordion working files. `renders/`: PNGs (the section PNGs predate the raised-band/pill change). |
+| `my-orders/` | `source/`: the uploaded v1 and the Inter-pass v2. `renders/`: PNGs. |
 | `orders-ddpi/` | `footer-options-rejected.html` (three footer options, none picked) and renders. |
 
 ## Bond nomination flow (in `profile-v1/goldenpi-profile.html`)

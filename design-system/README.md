@@ -41,7 +41,7 @@ Status: `stable` = in code, Figma and production · `draft` = in `components.css
 |---|---|---|---|
 | Colour, type, space, radius tokens | draft | draft | From Sell Anytime. Not yet in Figma variables. |
 | Button (gold / outline / black / link, sm / xs) | draft | draft | `xs` = Holdings-tab style, uppercase 12 |
-| Status pill, tag, chip | draft | draft | |
+| Status pill, tag, chip | draft | draft | My Orders uses different pill colours (see features/my-orders/notes.md). Pick one set. |
 | Card | draft | draft | |
 | Form field (input, hint, error) | draft | draft | Needed for KYC |
 | OTP boxes (6) | draft | draft | Used in nomination e-sign, Sell Anytime |
@@ -59,7 +59,7 @@ Status: `stable` = in code, Figma and production · `draft` = in `components.css
 | KYC: document upload, selfie / video KYC, PAN / Aadhaar / bank check results | todo | todo | Comes with onboarding |
 
 ## Moving older prototypes onto the tokens
-Profile and Risk-o-Meter were built before tokens.css existed and use their own colours. Move each one when it's next edited. Don't do a big-bang repaint. Known differences:
+Profile, Risk-o-Meter and My Orders were built before tokens.css existed and use their own colours. Move each one when it's next edited. Don't do a big-bang repaint. Known differences:
 
 | Old (profile) | Token |
 |---|---|

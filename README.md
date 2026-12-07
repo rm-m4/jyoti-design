@@ -8,6 +8,7 @@ GoldenPi design prototypes (bonds, bond IPOs, FDs) and the GoldenPi design syste
 | Profile (web + phone) | `features/profile/prototype-desktop.html`, `prototype-mobile.html` | `features/profile/notes.md` |
 | Sell Anytime | `features/sell-anytime/prototype.html` | `features/sell-anytime/notes.md` |
 | Credit Risk-o-Meter | `features/risk-o-meter/prototype.html` | `features/risk-o-meter/notes.md` |
+| My Orders (web + phone) | `features/my-orders/prototype.html` | `features/my-orders/notes.md` |
 | Orders page: DDPI CTA | `features/orders-ddpi/prototype.html` | `features/orders-ddpi/notes.md` |
 
 Next up: onboarding and KYC. Start it from `features/_template/`.
