@@ -6,6 +6,7 @@ GoldenPi designs: the profile area (User details, Bank, Demat, Security, Bond no
 
 | File | What it is |
 |---|---|
+| `designs/profile-v2/` | **Latest profile pass (desktop + mobile web).** `profile-desktop.html`, `profile-mobile.html` (iPhone 15 Pro, Inter embedded), rules in `MOBILE-UI-REFERENCE.md`, progress + open items in its `README.md`. Figma: https://www.figma.com/design/OJtpZoVwVrEXbb3E0O6KTt |
 | `designs/goldenpi-sell-anytime.html` | **Latest Sell Anytime web flow.** Clickable prototype covering Explore, bond detail, portfolio, setup, sell summary, OTP, order placed and My Orders. Live preview: https://claude.ai/artifact/1Y9iFViNx94GSLWpCyjT5Q |
 | `designs/reports-documents-figma.html` | **Latest Reports & documents.** Desktop: accordion per report (time period chips, date range, Request report). Phone (<860px): list → bottom sheet with time-period dropdown, file type (Excel / PDF / Word), Download Now. |
 | `designs/goldenpi-profile.html` | Whole profile area in one file: User details (no security section), Bank, Demat (DDPI banner + external demat), Security, Reports, Bond nomination flow, Logout dialog. Add `?page=nomination&state=active` to see nominees pre-filled. |
