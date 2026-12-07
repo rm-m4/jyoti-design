@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoldenPi · Sell Anytime — web flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy fintech — GoldenPi logged-in product
+   IDEA: the Explore/Collection + My Orders screens from the GoldenPi Figma file
+   PICTURE: mint-tinted bond cards, gold coin nudges, ongoing/past order list + detail panel
+   COLOUR/TYPE: black nav, warm cream ground, gold gradient CTAs, mint tags; Satoshi → DM Sans
+   LAYOUT: 1200px content, main column + 340px rail, list + detail on orders */
+:root{
+  --black:#050505; --ink:#322811; --ink-soft:#514834; --sub:#6b665c; --muted:#9a948a;
+  --bg:#f7f5f2; --card:#fff; --line:#e7e3d9; --line-gold:#fdf3d4; --cream:#faf8f4; --tint:#f3efe8;
+  --gold:#d9a514; --gold-hi:#edc967; --gold-lt:#fdf4d8; --gold-dk:#9a7400; --gold-ink:#a67c00;
+  --grad:linear-gradient(90deg,#fdf2d0 0%,#e6b325 50%,#b38600 100%);
+  --grad-card:linear-gradient(135deg,#f9e9b2 0%,#efd27a 45%,#e2bb4c 100%);
+  --mint:#e6f4ec; --mint-ink:#2f6a49; --mint-card:linear-gradient(160deg,#e4f3ea 0%,#f6fbf8 38%,#fff 62%);
+  --ok:#1f8a4c; --ok-bg:#e4f5eb; --amb:#a06a00; --amb-bg:#fff3d6; --err:#c0322a; --err-bg:#fdeceb;
+  --r:20px; --pill:999px;
+  --sh:0 2px 2px rgba(0,0,0,.02);
+  --sh-2:0 12px 32px rgba(31,26,18,.14);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:400 14px/21px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.i.sm{width:16px;height:16px}svg.i.lg{width:24px;height:24px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.2px}
+h1{font-size:22px;line-height:30px}h2{font-size:20px;line-height:28px}h3{font-size:16px;line-height:24px}
+p{margin:0}
+.sub{color:var(--sub)}.cap{font-size:12px;line-height:18px;color:var(--sub)}
+.b{font-weight:600}.m{font-weight:600}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbl{font-size:16px;line-height:24px;font-weight:600;color:var(--gold-ink)}
+
+/* ---------- Nav (Explore variant) ---------- */
+.nav{background:rgba(5,5,5,.96);border-bottom:1px solid rgba(255,255,255,.08);color:#fff;position:sticky;top:0;z-index:20}
+.nav-in{max-width:1248px;margin:0 auto;height:68px;display:flex;align-items:center;gap:28px;padding:0 24px}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:500;white-space:nowrap}
+.logo svg{width:28px;height:28px}
+.tabs{display:flex;gap:6px;margin-left:24px}
+.tabs{gap:2px;margin-left:0}.tab{position:relative;display:flex;align-items:center;padding:0 14px;height:68px;font-size:15px;font-weight:500;color:rgba(255,255,255,.6);white-space:nowrap}
+.tab:hover{color:#fff}.tab.on{color:#fff;font-weight:600}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,transparent 0%,#f6dc8c 30%,#ffe9a8 50%,#f6dc8c 70%,transparent 100%)}
+.search{margin-left:auto;flex:1;max-width:363px;height:42px;border-radius:var(--pill);border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.02);display:flex;align-items:center;gap:10px;padding:0 16px;color:rgba(255,255,255,.6);font-size:13.5px}
+.search svg{color:var(--gold-hi)}
+.nic{width:40px;height:40px;display:grid;place-items:center;color:#fff;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.02)}
+.nic:hover{background:rgba(255,255,255,.08)}
+.pfb{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.02);color:#fff;font-size:14px;font-weight:500}.pfb.on{border-color:#d4af37}
+.pfb .ic2{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(135deg,#f3d77a,#b38600);color:#2a1f05}.pfb .ic2 svg{width:15px;height:15px}
+.av{width:40px;height:40px;border-radius:50%;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.5);color:#e9cf7a;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:16px 24px 120px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.grid.orders{grid-template-columns:minmax(0,1fr) 360px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sticky{position:sticky;top:84px}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin:4px 0 20px;flex-wrap:wrap}
+.crumb a:hover{color:var(--ink);text-decoration:underline}.crumb svg{width:12px;height:12px}
+.crumb span:last-child{color:var(--ink)}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px 28px;box-shadow:var(--sh)}
+.card.dark{border:0}
+.card.t{padding:20px}
+.dark{background:radial-gradient(130% 120% at 85% 0%,#3d2c06 0%,#140f05 45%,#000 75%);color:#fff}
+.dark .cap,.dark .sub{color:#c8bfa9}
+.gold-t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.hr.d{background:none;border-top:1px dashed var(--line)}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 28px;border-radius:var(--pill);font-weight:600;font-size:15px;white-space:nowrap;transition:filter .15s}
+.btn:hover{filter:brightness(.97)}
+.btn.g{background:var(--grad);color:var(--ink);filter:drop-shadow(0 4px 6px rgba(179,134,0,.18))}
+.btn.o{background:#fff;border:1px solid #d8cfbd;color:var(--ink)}
+.btn.k{background:var(--black);color:#fff}
+.btn.sm{height:38px;padding:0 18px;font-size:14px}
+.btn.f{width:100%}
+.btn.lnk{height:auto;padding:0;color:var(--gold-ink);font-weight:600;filter:none;border-radius:4px}
+.btn.lnk:hover{text-decoration:underline}
+.btn[disabled]{background:#ebe6dc;color:#a39d91;border-color:transparent;cursor:not-allowed;filter:none}
+
+/* ---------- Pills, chips, tags ---------- */
+.st{display:inline-flex;align-items:center;gap:4px;padding:4px 14px;border-radius:var(--pill);font-size:13px;line-height:18px;font-weight:500;white-space:nowrap}
+.st.ok{background:#e9f6ee;color:#1e7a45}.st.amb{background:#fdf6e3;color:#a67c00}
+.st.err{background:#fdeeec;color:#b8382e}
+.st svg{width:13px;height:13px}
+.tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:var(--pill);background:var(--mint);color:var(--mint-ink);font-size:11px;font-weight:500;white-space:nowrap}
+.tag.sa{background:var(--gold-lt);color:#7a5a00;font-weight:700}
+.tag svg{width:12px;height:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:34px;padding:0 14px 0 8px;border-radius:var(--pill);background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.chip:hover{border-color:#d9cfb9}
+.chip.on{background:#000;color:#fff;border-color:#000}
+.chip .ci{width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.chip .ci svg{width:13px;height:13px;stroke-width:2}
+.seg{display:inline-flex;gap:4px;background:#fff;border:1px solid #fdf2d0;border-radius:var(--pill);padding:4px;box-shadow:var(--sh)}
+.seg button{height:36px;padding:0 28px;border-radius:var(--pill);font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--ink-soft)}
+.seg button:hover{background:var(--bg)}.seg .on,.seg .on:hover{background:var(--grad);color:#000}
+
+/* ---------- Bond card (Explore) ---------- */
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bond{background:var(--mint-card);border:1px solid #e3eee7;border-radius:var(--r);padding:18px 18px 16px;text-align:left;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh);transition:box-shadow .15s,transform .15s}
+.bond:hover{box-shadow:var(--sh-2);transform:translateY(-1px)}
+.blogo{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:#fff}
+.yl{font-size:30px;line-height:32px;font-weight:500;letter-spacing:-.6px;text-align:right}
+.yl small{font-size:13px;margin-left:1px}
+.strike{font-size:12px;color:var(--muted);text-decoration:line-through;text-align:right}
+.bmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bmeta .cap{display:block}.bmeta b{font-weight:700}
+
+/* ---------- Gold similar-bond card ---------- */
+.gcard{background:var(--grad-card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.gcard .in{padding:16px}
+.gcard .act{background:rgba(255,255,255,.35);font-size:11px;padding:6px 16px;display:flex;gap:4px;align-items:center}
+
+/* ---------- Nudge (DDPI style) ---------- */
+.nudge{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line-gold);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.coin{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7e3a0,#d9a514 55%,#8d6400 100%);display:grid;place-items:center;color:#3a2a00;flex:none;box-shadow:inset 0 -2px 4px rgba(0,0,0,.2),0 2px 6px rgba(160,120,0,.3)}
+.nudge .tx{flex:1}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:20px}
+.note svg{margin-top:1px}
+.note.amb{background:#fff8e6;color:#5a4300}.note.err{background:var(--err-bg);color:#7d1f19}
+.note.ok{background:var(--ok-bg);color:#155f34}.note.neu{background:#faf8f4;color:var(--ink-soft)}
+
+/* ---------- Trust strip ---------- */
+.trust{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px 8px}
+.trust div{text-align:center;font-size:12px;color:var(--sub);border-left:1px solid var(--line)}
+.trust div:first-child{border-left:0}
+.trust b{display:block;font-size:16px;color:var(--ink);font-weight:700}
+
+/* ---------- Table (portfolio) ---------- */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 8px;min-width:680px}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--ink);padding:4px 16px}
+td{padding:14px 16px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);vertical-align:middle}
+td:first-child{border-left:1px dashed var(--line);border-radius:12px 0 0 12px}
+td:last-child{border-right:1px dashed var(--line);border-radius:0 12px 12px 0;text-align:right}
+th:last-child{text-align:right}
+.gr{color:var(--ok);font-weight:700}
+
+/* ---------- Orders list ---------- */
+.olist{display:flex;flex-direction:column;gap:12px}
+.ocard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:22px 24px;cursor:pointer;transition:border-color .15s}
+.ocard:hover{border-color:#ead9a0}.ocard.on{background:#fffdf5;border-color:#e6b325}
+.olg{width:48px;height:48px;border-radius:12px;border:1px solid var(--line-gold);background:#fffaf0;color:#a67c00;font-size:18px;display:grid;place-items:center;font-weight:700;flex:none}
+.olg.k{background:#000;border-color:#000;color:#fff;font-size:9px;font-weight:500}
+
+/* ---------- Qty, summary ---------- */
+.qty{display:flex;align-items:center;justify-content:space-between;background:var(--cream);border:1px solid var(--line);border-radius:var(--pill);padding:6px}
+.qty button{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.qty button:hover{border-color:var(--gold)}.qty button[disabled]{opacity:.4;cursor:not-allowed}
+.qty input{width:56px;border:0;background:none;text-align:center;font:700 22px Inter,system-ui,sans-serif;color:var(--ink);-moz-appearance:textfield}
+.qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0}
+.kv .k{color:var(--sub)}
+.kv.tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:14px}
+.big{font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.4px}
+.net{color:var(--ok);font-weight:700}
+.lock{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--pill);background:#f1ede5;font-size:12px;font-weight:700}
+.lock.low{background:var(--amb-bg);color:var(--amb)}.lock.exp{background:var(--err-bg);color:var(--err)}
+.err-t{color:var(--err);font-size:12px;display:flex;gap:4px;align-items:center;margin-top:6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:20px;cursor:pointer;padding:12px;border-radius:12px;background:var(--cream);border:1px solid var(--line)}
+.check input{width:18px;height:18px;margin:1px 0 0;accent-color:#000;flex:none}
+
+/* ---------- Steps / timeline / tracker ---------- */
+.step{display:flex;gap:16px;padding:20px 0;border-top:1px dashed var(--line)}
+.step:first-of-type{border-top:0;padding-top:4px}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;border:1.5px solid #dcd5c6;color:var(--muted);background:#fff}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.cur{border-color:var(--gold);background:var(--gold-lt);color:var(--ink)}
+.step .bd{flex:1}.step.lk .bd{opacity:.5}
+.prog{height:6px;border-radius:var(--pill);background:#efe9dd;overflow:hidden}.prog i{display:block;height:100%;background:var(--grad);transition:width .3s}
+.tl .e{display:flex;gap:12px;position:relative;padding-bottom:16px}.tl .e:last-child{padding-bottom:0}
+.tl .e::before{content:"";position:absolute;left:15px;top:32px;bottom:0;border-left:2px dashed var(--line)}.tl .e:last-child::before{display:none}
+.tl .ico{width:32px;height:32px;border-radius:50%;background:var(--gold-lt);color:var(--gold-dk);display:grid;place-items:center;flex:none}
+.tl .ico svg{width:16px;height:16px}
+.trk{display:flex;flex-direction:column;margin-top:4px}
+.trk .t{display:flex;gap:12px;position:relative;padding-bottom:14px;font-size:13px;color:var(--muted)}
+.trk .t:last-child{padding-bottom:0}
+.trk .t::before{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--line)}
+.trk .t:last-child::before{display:none}
+.trk .d{width:20px;height:20px;border-radius:50%;border:2px solid #dcd5c6;background:#fff;display:grid;place-items:center;flex:none;z-index:1}
+.trk .d svg{width:11px;height:11px;stroke-width:2.6}
+.trk .t.done{color:var(--ink)}.trk .t.done::before{background:var(--ok)}
+.trk .t.done .d{background:var(--ok);border-color:var(--ok);color:#fff}
+.trk .t.cur{color:var(--ink)}.trk .t.cur .d{border-color:var(--gold);background:var(--gold-lt)}
+.trk b{display:block;font-weight:700}
+
+/* ---------- Modal, toast ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:20px;width:460px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:var(--sh-2);animation:pop .18s}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:24px 24px 0}
+.mb{padding:16px 24px 24px}
+.x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cream);flex:none}
+.hic{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px}
+.hic.ok{background:var(--ok-bg);color:var(--ok)}.hic.err{background:var(--err-bg);color:var(--err)}.hic.amb{background:var(--amb-bg);color:var(--amb)}
+.otp{display:flex;gap:10px;justify-content:center;margin:20px 0 12px}
+.otp input{width:50px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--cream);text-align:center;font:700 22px Inter,system-ui,sans-serif;color:var(--ink)}
+.otp input:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px var(--gold-lt)}
+.cprow{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.vid{height:150px;border-radius:var(--r);background:radial-gradient(circle at 30% 20%,#3b2c07,#000 70%);color:#fff;display:grid;place-items:center;margin-bottom:16px}
+.play{width:44px;height:44px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#2a1f05;flex:none}
+.hs{display:flex;gap:12px;padding:10px 0}
+.hs .n{width:28px;height:28px;border-radius:50%;background:var(--gold-lt);color:var(--gold-dk);font-weight:700;display:grid;place-items:center;flex:none;font-size:13px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;border-radius:12px;display:flex;gap:8px;align-items:center;z-index:60;box-shadow:var(--sh-2)}
+.toast svg{color:#63d397}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}}
+
+/* ---------- Prototype controls ---------- */
+.ctl{position:fixed;left:16px;bottom:16px;z-index:40;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-2);font-size:12px;max-width:calc(100vw - 32px)}
+.ctl summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:700;display:flex;gap:8px;align-items:center}
+.ctl summary::-webkit-details-marker{display:none}
+.ctl .in{padding:0 14px 14px;display:grid;gap:10px;width:290px;max-width:100%}
+.ctl label{display:grid;gap:4px;color:var(--sub)}
+.ctl select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.mbar{display:none;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;z-index:30;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+
+@media (max-width:1100px){.search{display:none}}
+@media (max-width:900px){.tabs{display:none}}
+@media (max-width:640px){.pfb{display:none}}
+@media (max-width:960px){
+  .grid,.grid.orders{grid-template-columns:1fr}.sticky{position:static}
+  .tabs{margin-left:0}.trust{grid-template-columns:repeat(3,1fr);row-gap:12px}
+}
+@media (max-width:640px){
+  .wrap{padding:12px 16px 140px}.bgrid{grid-template-columns:1fr}
+  .nav-in{padding:0 12px;gap:8px}.logo span{display:none}.tab{padding:8px 8px 6px}
+  .nudge{flex-wrap:wrap}.nudge .btn{width:100%}
+  .mbar{display:flex}
+  .ctl{bottom:auto;top:72px;left:auto;right:12px}
+  h1{font-size:22px;line-height:30px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="md"></div><div id="tst"></div>
+
+<details class="ctl">
+  <summary><svg class="i sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Prototype controls</summary>
+  <div class="in">
+    <label>Customer
+      <select onchange="setSeg(this.value)">
+        <option value="C">C · Ready to sell</option>
+        <option value="D">D · Setup incomplete</option>
+        <option value="B">B · Holds no eligible bond</option>
+        <option value="A">A · Never invested</option>
+      </select></label>
+    <label>Order time
+      <select onchange="S.t=this.value;draw()">
+        <option value="am">Before 1:00 PM IST</option>
+        <option value="pm">After 1:00 PM IST</option>
+      </select></label>
+    <label>Failure at confirm
+      <select onchange="S.f=this.value">
+        <option value="n">None</option>
+        <option value="u">Units unavailable</option>
+        <option value="p">Selling paused</option>
+      </select></label>
+    <span class="cap">Illustrative figures. OTP accepts any 6 digits. The real price is calculated by the server.</span>
+  </div>
+</details>
+
+<script>
+{
+/* ================= Icons ================= */
+const P={
+bonds:'<path d="M12 3v9h9A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+bank:'<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+coll:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4"/>',
+wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h13a2 2 0 0 1 2-2V6"/>',
+chevR:'<path d="M9 6l6 6-6 6"/>',chevD:'<path d="M6 9l6 6 6-6"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+zap:'<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',ext:'<path d="M7 17L17 7M8 7h9v9"/>',
+file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M12 11v6M9 14l3 3 3-3"/>',
+alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+play:'<path d="M8 5l11 7-11 7V5z"/>',
+refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+send:'<path d="M4 12l16-8-6 16-2-7-8-1z"/>',
+shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8z"/>',
+trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11h6M11 8c2 0 3 1 3 3s-1 3-3 3h-1l4 4"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+gov:'<path d="M12 3l9 5H3l9-5zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/>',
+brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
+head:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="2.4" stroke-linejoin="round"><path d="M16 3l13 13-13 13L3 16z" stroke="#E8A31A"/><path d="M16 9l7 7-7 7-7-7z" stroke="#F3C64B"/><path d="M3 16h26M16 3v26" stroke="#E8A31A" opacity=".55"/></g></svg>';
+
+/* ================= Data & state ================= */
+const H=3,CL=100000,AC=648.68,DD=.01,CH=0;
+const fmt=v=>'₹'+v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const BONDS=[
+ {id:'ng',n:'NeoGrowth',lg:'NG',c:'#1d1d1d',isin:'INE814O07600',r:'BBB',t:'20M',y:13.25,was:13.10,sold:72,tags:['High-Yield','Strong Investor'],sa:1},
+ {id:'bc',n:'Best Capital',lg:'BC',c:'#1f4fa8',isin:'INE0QFO07111',r:'BBB',t:'34M',y:13.25,was:13.05,sold:41,tags:['High-Yield','Gold Backed'],sa:1},
+ {id:'ak',n:'Akara Capital',lg:'AK',c:'#c8202f',isin:'INE0PL907020',r:'+AA',t:'37M',y:13.29,was:13.15,sold:87,tags:['High-Yield','Bond Utsav','Gold Backed'],sa:0},
+ {id:'uf',n:'Unifinz',lg:'UF',c:'#0f7a63',isin:'INE0JK207035',r:'BBB-',t:'14M',y:13.60,was:13.40,sold:88,tags:['High-Yield','Equity Listed'],sa:0},
+];
+const ST=[['Order placed','Price locked at confirmation'],['Reported to exchange','Trade sent to the RFQ platform'],['Units blocked','Awaiting settlement'],['Settled','Money sent to HDFC Bank ••4321']];
+const FP='Sell Anytime is available on eligible bonds. Units must be in your GoldenPi demat. Orders placed before 1:00 PM IST settle the same working day. A small deduction applies, and you see the final amount before you confirm.';
+const S={sg:'C',p:'explore',b:'ng',flt:'all',t:'am',f:'n',n:3,pend:0,ack:false,q:300,rs:30,xreq:false,chk:0,os:-1,o:null,sel:'sell',md:'',st:{d:1,p:1,x:1},toast:''};
+window.S=S;
+const pu=()=>CL*(1-DD)+AC,net=n=>n*pu()-CH;
+const ready=()=>S.st.d&&S.st.p&&S.st.x,avail=()=>ready()?H-S.pend:0,holds=()=>S.sg==='C'||S.sg==='D';
+const settle=()=>S.t==='am'?'Today':'Next working day';
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const bond=()=>BONDS.find(b=>b.id===S.b)||BONDS[0];
+
+const go=window.go=(p,x)=>{Object.assign(S,x||{});S.p=p;S.md='';S.ack=false;if(p==='sell'){S.q=300;S.n=Math.max(1,avail())}draw();scrollTo({top:0})};
+window.setSeg=s=>{S.sg=s;S.st=s==='D'?{d:0,p:0,x:0}:{d:1,p:1,x:1};S.pend=0;S.o=null;S.os=-1;S.chk=0;S.xreq=false;S.sel='sell';go('explore')};
+window.sellEntry=()=>{if(!holds())return go('explore',{flt:'sa'});ready()?go('sell'):go('setup')};
+const openM=window.openM=m=>{S.md=m;if(m==='otp')S.rs=30;draw()};
+const closeM=window.closeM=()=>{S.md='';draw()};
+const toast=window.toast=t=>{S.toast=t;drawToast();clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast='';drawToast()},2200)};
+window.copy=(v,l)=>{try{navigator.clipboard.writeText(v).catch(()=>{})}catch(e){}toast(l+' copied')};
+
+/* ================= Shared parts ================= */
+const SEC={explore:'Bonds',bond:'Bonds',portfolio:'Portfolio',setup:'Portfolio',sell:'Portfolio',orders:'Orders'};
+const nav=()=>`<header class="nav"><div class="nav-in">
+ <a class="logo" onclick="go('explore',{flt:'all'})" aria-label="GoldenPi home">${LOGO}<span>GoldenPi</span></a>
+ <nav class="tabs" aria-label="Main">
+  <a class="tab ${SEC[S.p]==='Bonds'?'on':''}" onclick="go('explore',{flt:'all'})">Bonds</a><a class="tab">FD</a><a class="tab">Bond Utsav</a><a class="tab">Refer &amp; Earn</a>
+ </nav>
+ <div class="search" role="search">${ic('search','sm')}Search for bonds, FD or IPO</div>
+ <button class="nic" aria-label="Notifications">${ic('bell')}</button>
+ <button class="pfb ${SEC[S.p]==='Portfolio'?'on':''}" onclick="go('portfolio')"><span class="ic2">${ic('wallet')}</span>Portfolio</button>
+ <button class="av" onclick="go('orders')" aria-label="My orders">RS</button>
+</div></header>`;
+const crumb=(...a)=>`<div class="crumb">${a.map((x,i)=>i<a.length-1?`<a onclick="${x[1]}">${x[0]}</a>${ic('chevR')}`:`<span>${x[0]}</span>`).join('')}</div>`;
+const saTag=()=>`<span class="tag sa">${ic('zap')}Sell Anytime</span>`;
+const blogo=(b,s=40)=>`<span class="blogo" style="background:${b.c};width:${s}px;height:${s}px">${b.lg}</span>`;
+
+const bondCard=b=>`<button class="bond" onclick="go('bond',{b:'${b.id}'})" aria-label="${b.n}, ${b.y}% yield">
+ <div class="between" style="align-items:flex-start">
+  <div class="row">${blogo(b)}<div><div class="m" style="font-size:16px">${b.n}</div><div class="cap">${b.sold}% Sold</div></div></div>
+  <div><div class="yl num">${b.y.toFixed(2)}<small>%</small></div><div class="strike num">${b.was.toFixed(2)}%</div></div>
+ </div>
+ <div class="chips" style="gap:6px">${b.sa?saTag():''}${b.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+ <div class="bmeta"><div><span class="cap">Tenure</span><b>${b.t}</b></div><div><span class="cap">Payout</span><b>Monthly</b></div><div><span class="cap">Rating</span><b>${b.r}</b></div></div>
+</button>`;
+
+const gCard=b=>`<button class="gcard" style="text-align:left" onclick="go('bond',{b:'${b.id}'})"><div class="in">
+ <div class="between" style="align-items:flex-start"><span class="m" style="font-size:15px">${b.n}</span><div style="text-align:right"><div class="yl num" style="font-size:26px">${b.y.toFixed(2)}<small>%</small></div><div class="cap" style="color:#5a4a1a">${b.sold}% Sold</div></div></div>
+ <div class="chips" style="gap:6px;margin:6px 0 10px">${b.sa?'<span class="tag sa" style="background:rgba(255,255,255,.6)">'+ic('zap')+'Sell Anytime</span>':''}${b.tags.slice(0,2).map(t=>`<span class="tag" style="background:rgba(255,255,255,.55);color:#4a3b10">${t}</span>`).join('')}</div>
+ <div class="bmeta" style="font-size:12px"><div><span class="cap" style="color:#6a5823">TENURE</span><b>${b.t}</b></div><div><span class="cap" style="color:#6a5823">PAYOUT</span><b>Monthly</b></div><div><span class="cap" style="color:#6a5823">RATING</span><b>${b.r}</b></div></div>
+ </div><div class="act">${ic('zap','sm')}Act now — ${100-b.sold}% left</div></button>`;
+
+const helpCard=()=>`<div class="card t row" style="justify-content:space-between;flex-wrap:wrap"><div><div class="m row" style="gap:6px">Need help? <span style="color:var(--gold)">${ic('head','sm')}</span></div><p class="cap">Questions about selling? Our team is here to help.</p></div><button class="btn o sm">Contact us ${ic('ext','sm')}</button></div>`;
+
+/* ================= Pages ================= */
+const BN={
+ A:['Buy bonds you can sell anytime','Look for the Sell Anytime tag. Exit before maturity on any working day.','See eligible bonds',"go('explore',{flt:'sa'})"],
+ B:['Your bonds aren’t covered yet','Sell Anytime is offered on selected bonds. Pick one next time to exit early.','See eligible bonds',"go('explore',{flt:'sa'})"],
+ C:['Sell your bonds anytime, in one tap','See your exact amount before you confirm. Get paid as soon as today.','Sell from portfolio',"go('portfolio')"],
+ D:['Sell your bonds anytime','Finish a one-time setup to start selling your NeoGrowth units.','Finish setup',"go('setup')"],
+};
+const CHIPS=[['all','All Bonds','star','#111','#fff'],['sa','Sell Anytime','zap','#fdf4d8','#a07800'],['hr','High Rated','shield','#e6f4ec','#1f8a4c'],['hy','High Returns','trend','#fdeceb','#c0322a'],['st','Short Term','timer','#e8f0fb','#2c5fb3'],['gb','Gold Backed','coin','#fdf4d8','#a07800'],['gv','Govt Bonds','gov','#efeafa','#5b3fa8'],['mp','Monthly Payout','cal','#fff0e3','#b8620e']];
+const V={};
+
+V.explore=()=>{const sa=S.flt==='sa',list=sa?BONDS.filter(b=>b.sa):BONDS;return `<div class="wrap">
+ ${crumb(['Home',"go('explore',{flt:'all'})"],['Collections',"go('explore',{flt:'all'})"],[sa?'Sell Anytime Bonds':'All Bonds'])}
+ <div class="grid"><div class="stack" style="gap:20px">
+  <div><h1>${sa?'Bonds you can sell anytime':'All Bonds'}</h1><p class="sub" style="margin-top:4px">${sa?'Exit before maturity on any working day. Your exact amount is shown before you confirm.':'Fixed-income bonds curated by GoldenPi, with returns up to 14% p.a.'}</p></div>
+  <div class="chips">${CHIPS.map(c=>{const on=(c[0]==='sa'&&sa)||(c[0]==='all'&&!sa);return `<button class="chip ${on?'on':''}" ${c[0]==='sa'||c[0]==='all'?`onclick="go('explore',{flt:'${c[0]}'})"`:''} aria-pressed="${on}"><span class="ci" style="background:${c[3]};color:${c[4]}">${ic(c[2])}</span>${c[1]}</button>`}).join('')}</div>
+  <div class="nudge"><span class="coin">${ic('zap','lg')}</span><div class="tx"><div class="m" style="font-size:16px">${BN[S.sg][0]}</div><p class="cap" style="font-size:13px;margin-top:2px">${BN[S.sg][1]}</p></div><button class="btn g" onclick="${BN[S.sg][3]}">${BN[S.sg][2]} ${ic('arrow','sm')}</button></div>
+  <div><div class="between" style="margin-bottom:4px;flex-wrap:wrap"><h2>${sa?'Sell Anytime bonds':'Explore BBB+ rated bonds'}</h2><span class="cap row" style="gap:4px">Sort by: <b style="color:var(--ink)">Highest returns</b>${ic('chevD','sm')}</span></div>
+  <p class="cap" style="margin-bottom:12px">Showing ${list.length} bonds</p>
+  <div class="bgrid">${list.map(bondCard).join('')}</div></div>
+  <div><p class="cap" style="text-align:center;margin-bottom:10px">The golden experience of investing</p>
+  <div class="trust"><div><b>Zero</b>Defaults</div><div><b>SEBI</b>Registered</div><div><b>Curated</b>Bonds</div><div><b>20 Lacs+</b>Users</div><div><b class="gold-t">₹6,500 Cr+</b>Invested</div></div></div>
+  <p class="cap">${FP}</p>
+ </div>
+ <aside class="stack sticky">
+  <div class="card dark" style="padding:24px;text-align:center">
+   <span class="coin" style="margin:0 auto 14px;width:56px;height:56px">${ic('zap','lg')}</span>
+   <h2 class="gold-t" style="font-size:24px;line-height:30px;font-weight:700">No lock-in.<br>Sell anytime.</h2>
+   <p class="sub" style="margin:8px 0 16px">On eligible bonds, exit before maturity and get paid as soon as today.</p>
+   <button class="btn g f" onclick="openM('how')">How it works</button>
+  </div>
+  <button class="card t row" style="text-align:left" onclick="openM('how')"><span class="play">${ic('play','sm')}</span><div><div class="m">How does Sell Anytime work?</div><p class="cap">Watch a 2-minute explainer on selling early</p></div></button>
+  <div class="card t between"><div><div class="m">Refer &amp; Earn</div><p class="cap">Get rewarded with offers and discounts</p></div><button class="btn o sm">Refer now ${ic('ext','sm')}</button></div>
+ </aside></div></div>`};
+
+V.bond=()=>{const b=bond(),own=b.id==='ng'&&holds();return `<div class="wrap">
+ ${crumb(['Home',"go('explore',{flt:'all'})"],['Collections',"go('explore',{flt:'all'})"],[b.n])}
+ <div class="grid"><div class="stack" style="gap:20px">
+  <div class="card" style="background:var(--mint-card)">
+   <div class="between" style="align-items:flex-start;flex-wrap:wrap"><div class="row">${blogo(b,52)}<div><h1>${b.n}</h1><p class="cap">Senior secured bond · ${b.isin}</p></div></div>
+    <div style="text-align:right"><div class="yl num" style="font-size:36px;line-height:40px">${b.y.toFixed(2)}<small>%</small></div><div class="cap">Yield p.a. · ${b.sold}% sold</div></div></div>
+   <div class="chips" style="gap:6px;margin:16px 0">${b.sa?saTag():''}${b.tags.map(t=>`<span class="tag">${t}</span>`).join('')}<span class="tag">0% TDS available</span></div>
+   <div class="bmeta" style="grid-template-columns:repeat(4,1fr);padding-top:16px;border-top:1px dashed #d6e6dc"><div><span class="cap">Tenure</span><b>${b.t}</b></div><div><span class="cap">Payout</span><b>Monthly</b></div><div><span class="cap">Rating</span><b>${b.r}</b></div><div><span class="cap">Security cover</span><b>1.1x</b></div></div>
+  </div>
+  ${b.sa?`<div class="card"><div class="between" style="margin-bottom:16px;flex-wrap:wrap"><div class="row"><span class="coin" style="width:40px;height:40px">${ic('zap','sm')}</span><div><h3>Sell Anytime on this bond</h3><p class="cap">Exit before maturity, on your terms</p></div></div><button class="btn lnk" onclick="openM('how')">Learn more</button></div>
+   <div class="bgrid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    ${[['Keep units with us','Units in your GoldenPi demat are always ready to sell.'],['See your exact amount','The price is locked the moment you confirm.'],['Get paid fast','Before 1:00 PM IST, the trade settles the same day.']].map((x,i)=>`<div class="note neu" style="display:block"><div class="b">${i+1}. ${x[0]}</div><div class="cap">${x[1]}</div></div>`).join('')}
+   </div></div>`:`<div class="note neu">${ic('alert')}<div>Sell Anytime isn’t offered on this bond. <button class="btn lnk" onclick="go('explore',{flt:'sa'})">See bonds that offer it</button></div></div>`}
+  <div class="card"><h3 style="margin-bottom:12px">About the bond</h3><div class="bmeta" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><span class="cap">Face value</span><b>₹1,00,000</b></div><div><span class="cap">Maturity</span><b>9 Jul 2028</b></div><div><span class="cap">Listed on</span><b>BSE</b></div><div><span class="cap">Issuer type</span><b>NBFC</b></div></div></div>
+ </div>
+ <aside class="stack sticky">
+  ${own?`<div class="card t" style="border:1px solid #f1e6c4">
+   <div class="between"><h3>Your holding</h3>${ready()?'<span class="st ok">Ready to sell</span>':'<span class="st amb">Setup needed</span>'}</div>
+   <div class="kv"><span class="k">Units held</span><b>${H}</b></div>
+   <div class="kv"><span class="k">Available to sell</span><b>${avail()}</b></div>
+   <div class="kv"><span class="k">You’d receive about</span><b class="num">${fmt(net(H))}</b></div>
+   <button class="btn ${ready()?'k':'g'} f" style="margin-top:8px" onclick="sellEntry()" ${ready()&&!avail()?'disabled':''}>${ready()?(avail()?'Sell units':'All units in a sell order'):'Finish setup to sell'}</button>
+  </div>`:''}
+  <div class="card t"><h3 style="margin-bottom:12px">Calculate returns</h3>
+   <div class="qty"><button aria-label="Fewer units">${ic('minus')}</button><span><input type="number" value="3" aria-label="Units"> <span class="cap">units</span></span><button aria-label="More units">${ic('plus')}</button></div>
+   <div class="kv" style="margin-top:8px"><span class="k">You invest</span><b class="num">₹3,04,946</b></div>
+   <div class="kv"><span class="k">You receive</span><b class="num gr">₹3,71,420</b></div>
+   <button class="btn g f" style="margin-top:8px">Invest now</button></div>
+  ${helpCard()}
+ </aside></div></div>`};
+
+V.portfolio=()=>{const A=S.sg==='A',B=S.sg==='B';
+ const ng=()=>`<tr><td><div class="m">NeoGrowth</div><div class="chips" style="gap:6px;margin-top:6px"><span class="tag" style="background:var(--gold-lt);color:#7a5a00">Bond</span>${saTag()}</div></td>
+  <td class="num">${H}</td><td><b class="num">${avail()}</b>${S.pend?`<div class="cap">${S.pend} in a sell order</div>`:''}${!ready()?'<div class="cap" style="color:var(--amb)">Not in GoldenPi demat yet</div>':''}</td>
+  <td class="gr">13.3%</td><td class="num">9 Jul ’28</td>
+  <td>${ready()?(avail()?`<button class="btn k sm" onclick="go('sell')">Sell</button>`:'<span class="st amb">In sell order</span>'):`<button class="btn g sm" onclick="go('setup')">Finish setup</button>`}</td></tr>`;
+ return `<div class="wrap" style="padding-top:28px"><div class="grid"><div class="stack" style="gap:20px">
+  <div class="row"><span style="color:var(--gold)">${ic('brief','lg')}</span><h1>My Portfolio</h1></div>
+  <div class="row" style="gap:10px"><span class="av" style="width:36px;height:36px">R</span><span class="m" style="font-size:16px">Rohit Sharma</span>${ic('chevD','sm')}</div>
+  <div class="card"><div class="m" style="font-size:16px;color:var(--gold-ink);margin-bottom:14px">Active investment</div>
+   <div class="row" style="gap:40px;flex-wrap:wrap;align-items:flex-start">
+    <div><span class="cap">Current value</span><div class="big num">${A?'₹0':B?'₹1.00L':'₹4.05L'}</div></div>
+    <div><span class="cap">Invested</span><div class="big num">${A?'₹0':B?'₹0.99L':'₹3.98L'}</div></div>
+    <div><span class="cap">Returns (XIRR)</span><div class="big num" style="color:var(--ok)">${A?'—':'13.1%'}</div></div>
+    <div><span class="cap">Sellable now</span><div class="big num" style="color:${holds()&&ready()&&avail()?'var(--ok)':'inherit'}">${holds()&&ready()?'₹'+(net(avail())/1e5).toFixed(2)+'L':'₹0'}</div></div>
+   </div></div>
+  ${S.sg==='D'?`<div class="nudge"><span class="coin">${ic('unlock','lg')}</span><div class="tx"><div class="m">Finish setup to sell NeoGrowth</div><p class="cap">Open your GoldenPi demat, activate DDPI and move your units. You do this once.</p></div><button class="btn g" onclick="go('setup')">Continue ${ic('arrow','sm')}</button></div>`:''}
+  ${B?`<div class="nudge"><span class="coin">${ic('zap','lg')}</span><div class="tx"><div class="m">Sell Anytime isn’t available on your bonds</div><p class="cap">Choose an eligible bond next time to exit before maturity.</p></div><button class="btn g" onclick="go('explore',{flt:'sa'})">See eligible bonds</button></div>`:''}
+  <div class="card">
+   <div class="between" style="margin-bottom:8px;flex-wrap:wrap"><div class="seg"><button class="on">HOLDINGS</button><button>REPAYMENTS</button><button>MATURED</button></div><button class="btn lnk" onclick="go('orders')">View orders ${ic('chevR','sm')}</button></div>
+   ${A?`<div style="text-align:center;padding:28px 0 8px"><span class="coin" style="margin:0 auto 14px;width:56px;height:56px">${ic('wallet','lg')}</span><h3>No holdings yet</h3><p class="sub" style="margin:4px 0 16px">Buy an eligible bond and you can sell it anytime before maturity.</p><button class="btn g" onclick="go('explore',{flt:'sa'})">Explore Sell Anytime bonds</button></div>`:
+   `<div class="tw"><table><thead><tr><th>Name</th><th>Units</th><th>Available to sell</th><th>YTM</th><th>Maturity</th><th><span style="position:absolute;left:-9999px">Action</span></th></tr></thead><tbody>
+    ${holds()?ng():''}
+    <tr><td><div class="m">Dishman</div><div class="chips" style="gap:6px;margin-top:6px"><span class="tag" style="background:var(--gold-lt);color:#7a5a00">Bond</span></div></td><td>1</td><td><span class="cap">—</span></td><td class="gr">11.4%</td><td class="num">19 Aug ’27</td><td><span class="cap">Held till maturity</span></td></tr>
+   </tbody></table></div>`}
+  </div>
+ </div>
+ <aside class="stack sticky">
+  <div class="card t row" style="align-items:flex-start"><span class="coin" style="width:44px;height:44px">${ic('clock')}</span><div><div class="m">Pending orders</div>
+   ${S.o&&S.os<3?`<p class="cap">NeoGrowth · Early Sell · ${S.o.n} units</p><span class="st amb" style="margin:8px 0">${ST[S.os][0]}</span><br><button class="btn lnk" onclick="go('orders')">Track order ${ic('arrow','sm')}</button>`:'<p class="cap">No pending orders right now.</p>'}</div></div>
+  <h3 style="margin-top:8px">Bonds you can sell anytime</h3>
+  ${BONDS.filter(b=>b.sa).map(gCard).join('')}
+ </aside></div></div>`};
+
+V.setup=()=>{const s=S.st,done=[s.d,s.p,s.x].filter(Boolean).length,cur=!s.d?'d':!s.p?'p':!s.x?'x':'';
+ const st=(k,i,t,d,cta)=>{const D=s[k],C=cur===k,L=!D&&!C;return `<div class="step ${L?'lk':''}"><div class="dot ${D?'done':C?'cur':''}">${D?ic('check','sm'):i}</div>
+  <div class="bd"><div class="between" style="align-items:flex-start"><div><div class="m">${t}</div><p class="cap">${d}</p></div>${D?'<span class="st ok">'+ic('check')+'Done</span>':L?'<span class="cap">'+ic('lock','sm')+'</span>':''}</div>${C?`<div style="margin-top:12px">${cta}</div>`:''}</div></div>`};
+ return `<div class="wrap">${crumb(['My Portfolio',"go('portfolio')"],['NeoGrowth',"go('bond',{b:'ng'})"],['Set up selling'])}
+ <div class="grid"><div class="stack" style="gap:20px">
+  <div><h1>Set up selling in 3 steps</h1><p class="sub" style="margin-top:4px">You do this once. After that, every sale on an eligible bond takes a few taps.</p></div>
+  <div class="card">
+   <div class="between" style="margin-bottom:8px"><span class="m">${done} of 3 complete</span><span class="cap">${done===3?'All set':'About 5 minutes, plus transfer time'}</span></div>
+   <div class="prog" style="margin-bottom:20px"><i style="width:${done/3*100}%"></i></div>
+   ${st('d',1,'Open your GoldenPi demat','Free and paperless. Uses your existing KYC.',`<button class="btn g sm" onclick="S.st.d=1;toast('Demat account opened');draw()">Open demat ${ic('arrow','sm')}</button>`)}
+   ${st('p',2,'Activate DDPI','Demat Debit and Pledge Instruction. A one-time consent so you never have to authorise each sale.',`<button class="btn g sm" onclick="S.st.p=1;toast('DDPI activated');draw()">Activate DDPI ${ic('arrow','sm')}</button>`)}
+   ${st('x',3,'Move your 3 NeoGrowth units','Ask your current broker to transfer the units to your GoldenPi demat.',
+    S.xreq?`<div class="note amb" style="margin-bottom:12px">${ic('clock')}<div><b>Transfer in progress.</b> This usually takes 1–3 working days. We’ll notify you when your units arrive.${S.chk===1?'<br><span class="cap">Checked just now. Units not received yet.</span>':''}</div></div><div class="row" style="flex-wrap:wrap;gap:16px"><button class="btn k sm" onclick="checkX()">${ic('refresh','sm')}Check status</button><button class="btn lnk" onclick="openM('kit')">View transfer details</button></div>`
+    :`<div class="row" style="flex-wrap:wrap;gap:16px"><button class="btn g sm" onclick="openM('kit')">Get transfer details</button><button class="btn lnk" onclick="S.xreq=true;draw()">I’ve already raised it</button></div>`)}
+   ${done===3?`<div class="note ok" style="margin-top:20px">${ic('check')}<div><b>You’re all set.</b> Your units are in your GoldenPi demat and ready to sell.</div></div>`:''}
+  </div>
+ </div>
+ <aside class="stack sticky">
+  <div class="card dark"><span class="cap">If you sold ${H} units today, you’d receive about</span><div class="big gold-t num" style="font-weight:700;margin:6px 0">${fmt(net(H))}</div><span class="cap">Indicative, not guaranteed. The final amount is locked when you place the order.</span>${ready()?`<button class="btn g f" style="margin-top:16px" onclick="go('sell')">Sell now</button>`:''}</div>
+  <button class="card t row" style="text-align:left" onclick="openM('kit')"><span class="play">${ic('play','sm')}</span><div><div class="m">How to transfer your units</div><p class="cap">2-minute guide, with captions</p></div></button>
+  ${helpCard()}
+ </aside></div></div>`};
+window.checkX=()=>{S.chk++;if(S.chk>=2){S.st.x=1;toast('Your units have arrived')}draw()};
+
+V.sell=()=>{const b=BONDS[0],a=avail(),n=S.n,ex=S.q<=0,bad=n<1||n>a,low=S.q<=60&&!ex;
+ const why=bad?(n<1?'Enter at least 1 unit':`You can sell up to ${a} units`):ex?'Refresh the price to continue':!S.ack?'Tick the box above to continue':'';
+ return `<div class="wrap">${crumb(['My Portfolio',"go('portfolio')"],['NeoGrowth',"go('bond',{b:'ng'})"],['Sell'])}
+ <div class="grid"><div class="stack" style="gap:20px">
+  <h1>Sell NeoGrowth</h1>
+  <div class="card t" style="background:var(--mint-card)"><div class="row" style="flex-wrap:wrap">${blogo(b,44)}<div style="flex:1"><div class="m" style="font-size:16px">${b.n}</div><p class="cap">${b.isin} · ${b.r} rated · Matures 9 Jul 2028</p></div>${saTag()}</div>
+   <div class="bmeta" style="margin-top:16px;padding-top:16px;border-top:1px dashed #d6e6dc"><div><span class="cap">Units held</span><b>${H}</b></div><div><span class="cap">Available to sell</span><b>${a}</b></div><div><span class="cap">Current YTM</span><b class="gr">13.3%</b></div></div></div>
+  <div class="card"><div class="between" style="margin-bottom:16px;flex-wrap:wrap"><h3>When you’ll get paid</h3><span class="st ${S.t==='am'?'ok':'amb'}">${ic('clock')}${S.t==='am'?'Before the 1:00 PM cut-off':'After the 1:00 PM cut-off'}</span></div>
+   <div class="tl">
+    <div class="e"><span class="ico">${ic('lock')}</span><div><div class="m">You confirm with OTP</div><p class="cap">Your price is locked at this moment.</p></div></div>
+    <div class="e"><span class="ico">${ic('send')}</span><div><div class="m">Trade settles · ${settle()}</div><p class="cap">${S.t==='am'?'Orders before 1:00 PM IST settle the same working day.':'Orders after 1:00 PM IST settle the next working day.'}</p></div></div>
+    <div class="e"><span class="ico">${ic('bank')}</span><div><div class="m">Money reaches HDFC Bank ••4321</div><p class="cap">Usually within a few hours of settlement.</p></div></div>
+   </div></div>
+  <div class="note neu">${ic('alert')}<div><b>Good to know:</b> Early Sell orders can’t be cancelled once confirmed. The ${DD*100}% deduction is the cost of selling before maturity. You keep all interest earned up to today.</div></div>
+ </div>
+ <aside class="sticky"><div class="card t">
+  <div class="between" style="margin-bottom:14px"><h3>Sell summary</h3><span id="lock" class="lock ${ex?'exp':low?'low':''}">${ic('clock','sm')}<span id="tm">${ex?'Price expired':'Price valid '+mmss(S.q)}</span></span></div>
+  <label class="cap" for="units" style="display:block;margin-bottom:6px">Units to sell</label>
+  <div class="qty"><button onclick="U(${n-1})" aria-label="Fewer units" ${n<=1?'disabled':''}>${ic('minus')}</button><span><input id="units" type="number" inputmode="numeric" value="${n}" min="1" max="${a}" onchange="U(this.value)"> <span class="cap">of ${a}</span></span><button onclick="U(${n+1})" aria-label="More units" ${n>=a?'disabled':''}>${ic('plus')}</button></div>
+  <div class="chips" style="margin-top:8px">${[1,Math.ceil(a/2),a].filter((v,i,r)=>v>0&&r.indexOf(v)===i).map(v=>`<button class="chip" style="height:30px;font-size:12px;padding:0 12px" onclick="U(${v})">${v===a?'Sell all ('+v+')':v+' unit'+(v>1?'s':'')}</button>`).join('')}</div>
+  ${bad?`<div class="err-t" role="alert">${ic('alert','sm')}${n<1?'Enter at least 1 unit':`You have ${a} units available to sell`}</div>`:''}
+  <div class="hr d"></div>
+  <div class="kv"><span class="k">Price per unit</span><span class="num">${fmt(CL*(1-DD))}</span></div>
+  <div class="kv"><span class="k">Accrued interest</span><span class="num">+${fmt(n*AC)}</span></div>
+  <div class="kv"><span class="k">Early-exit deduction (${DD*100}%)</span><span class="num" style="color:var(--err)">−${fmt(n*CL*DD)}</span></div>
+  <div class="kv"><span class="k">Charges</span><span>${CH?fmt(CH):'Free'}</span></div>
+  <div class="kv tot"><span class="m">You’ll receive</span><span class="big net num" style="font-size:24px">${bad?'—':fmt(net(n))}</span></div>
+  ${ex?`<button class="btn o sm f" style="margin-top:8px" onclick="S.q=300;draw()">${ic('refresh','sm')}Refresh price</button>`:''}
+  <label class="check" style="margin-top:14px"><input type="checkbox" ${S.ack?'checked':''} onchange="S.ack=this.checked;draw()"><span>I understand this order <b>can’t be cancelled</b> once confirmed.</span></label>
+  <button class="btn g f" style="margin-top:12px" ${why?'disabled':''} onclick="conf()">Continue to OTP</button>
+  ${why?`<p class="cap" style="text-align:center;margin-top:8px">${why}</p>`:''}
+ </div></aside></div></div>
+ <div class="mbar"><div><span class="cap">You’ll receive</span><div class="b net num" style="font-size:18px">${bad?'—':fmt(net(n))}</div></div><button class="btn g" ${why?'disabled':''} onclick="conf()">Continue</button></div>`};
+window.U=v=>{S.n=Math.max(0,Math.min(99,parseInt(v)||0));draw()};
+window.conf=()=>openM(S.f==='u'?'g1':S.f==='p'?'g3':'otp');
+window.place=()=>{S.o={n:S.n,net:net(S.n),s:settle()};S.pend+=S.n;S.os=0;S.sel='sell';S.md='done';draw()};
+
+V.orders=()=>{const o=S.o,live=o&&S.os<3,OR=[];
+ if(live)OR.push({k:'sell',g:'on',dk:1,n:'NeoGrowth',d:`Early Sell • ${o.n} Unit${o.n>1?'s':''} • YTM 13.25%`,amt:fmt(o.net),dt:'26 Nov’26, 11:42 AM',st:['amb',ST[S.os][0]]});
+ OR.push({k:'dm',g:'on',lg:'D',n:'Dishman',d:'BUY • 1 Unit • YTC 11.7%',amt:'₹99,169.60',dt:'16 Nov’26, 11:10 AM',st:['err','Payment failed']});
+ if(o&&S.os>=3)OR.push({k:'sell',g:'past',dk:1,n:'NeoGrowth',d:`Early Sell • ${o.n} Unit${o.n>1?'s':''} • YTM 13.25%`,amt:fmt(o.net),dt:'26 Nov’26, 11:42 AM',st:['ok','Settled']});
+ OR.push({k:'ngb',g:'past',dk:1,n:'NeoGrowth',d:'BUY • 3 Units • YTM 13.25%',amt:'₹3,04,946.04',dt:'9 Nov’26, 10:12 AM',st:['ok','Settled']});
+ if(!OR.find(r=>r.k===S.sel))S.sel=OR[0].k;
+ const row=r=>`<div class="ocard ${S.sel===r.k?'on':''}" role="button" tabindex="0" onclick="S.sel='${r.k}';draw()" onkeydown="if(event.key==='Enter'){S.sel='${r.k}';draw()}">
+  <div class="between" style="align-items:flex-start"><div class="row" style="align-items:flex-start"><span class="olg ${r.dk?'k':''}">${r.dk?'NEO':r.lg}</span><div><div class="m" style="font-size:16px">${r.n}</div><p class="cap" style="font-size:13px">${r.d}</p><span class="st ${r.st[0]}" style="margin-top:8px">${r.st[1]}</span></div></div>
+  <div style="text-align:right"><div class="row" style="gap:6px;justify-content:flex-end"><b class="num" style="font-size:16px">${r.amt}</b>${ic('chevR','sm')}</div><p class="cap">${r.dt}</p></div></div></div>`;
+ const sel=OR.find(r=>r.k===S.sel);
+ const detail=()=>{
+  if(sel.k==='sell'){const k=S.os;return `<div class="card t">
+   <div class="between" style="align-items:flex-start"><div class="row"><span class="olg k">NEO</span><div><div class="m" style="font-size:16px">NeoGrowth</div><p class="cap">Early Sell · INE814O07600</p></div></div><span class="st ${k>=3?'ok':'amb'}">${k>=3?'Settled':'In progress'}</span></div>
+   <div style="margin:16px 0 4px" class="big num">${fmt(o.net)}</div><p class="cap">${o.n} Units • Price locked • Settles ${o.s.toLowerCase()}</p>
+   <div class="hr"></div>
+   <div class="trk">${ST.map((x,i)=>`<div class="t ${i<k||k>=3?'done':i===k?'cur':''}"><span class="d">${i<k||k>=3?ic('check'):''}</span><div><b>${x[0]}</b><span class="cap">${x[1]}</span></div></div>`).join('')}</div>
+   <div class="hr"></div>
+   <div class="kv"><span class="k">Order ID</span><span class="row" style="gap:6px"><b>GP-SELL-10482</b><button class="btn lnk" onclick="copy('GP-SELL-10482','Order ID')" aria-label="Copy order ID">${ic('copy','sm')}</button></span></div>
+   <div class="kv"><span class="k">Paid to</span><b>HDFC Bank ••4321</b></div>
+   ${k<3?`<p class="cap" style="margin-top:8px">Early Sell orders can’t be cancelled.</p><button class="btn o sm f" style="margin-top:14px" onclick="S.os++;if(S.os>=3)toast('Money sent to HDFC Bank ••4321');draw()">Advance status (demo)</button>`
+    :`<button class="btn lnk" style="margin-top:12px" onclick="toast('Deal sheet downloaded')">${ic('file','sm')}Download deal sheet</button>`}
+  </div>`}
+  if(sel.k==='dm')return `<div class="card t"><div class="between" style="align-items:flex-start"><div class="row"><span class="olg">D</span><div><div class="m" style="font-size:16px">Dishman</div><button class="btn lnk" style="font-weight:500">View details</button></div></div><span class="st err">Failed</span></div>
+   <div style="margin:16px 0 4px" class="big num">₹99,169.60</div><p class="cap">1 Unit • YTC 11.7% • 9 Months</p>
+   <div class="note err" style="margin:16px 0">${ic('alert')}<div><b>Payment failed</b><br><span style="font-size:12px">Any amount debited will be refunded in 3–4 days.</span></div></div>
+   <button class="btn g f">Checkout ${ic('ext','sm')}</button></div>`;
+  return `<div class="card t"><div class="between" style="align-items:flex-start"><div class="row"><span class="olg k">NEO</span><div><div class="m" style="font-size:16px">NeoGrowth</div><p class="cap">Buy · INE814O07600</p></div></div><span class="st ok">Settled</span></div>
+   <div style="margin:16px 0 4px" class="big num">₹3,04,946.04</div><p class="cap">3 Units • YTM 13.25% • Monthly payout</p>
+   <div class="hr"></div>${holds()&&ready()&&avail()?`<div class="nudge" style="box-shadow:none;padding:14px"><span class="coin" style="width:36px;height:36px">${ic('zap','sm')}</span><div class="tx"><div class="m" style="font-size:13px">You can sell this bond anytime</div></div><button class="btn k sm" onclick="go('sell')">Sell</button></div>`:''}
+   <button class="btn lnk" style="margin-top:12px" onclick="toast('Deal sheet downloaded')">${ic('file','sm')}Download deal sheet</button></div>`;};
+ return `<div class="wrap">${crumb(['Home',"go('explore',{flt:'all'})"],['Profile',"go('orders')"],['My Orders'])}
+ <h1 style="margin-bottom:16px">My Orders</h1>
+ <div class="grid orders"><div>
+  <div class="seg" style="margin-bottom:20px"><button class="on">BONDS</button><button>IPO</button><button>FD</button></div>
+  ${S.sg==='D'?`<div class="nudge" style="margin-bottom:20px"><span class="coin">${ic('unlock','lg')}</span><div class="tx"><div class="m" style="font-size:16px">Sell your bonds anytime, in one tap</div><p class="cap" style="font-size:13px">Activate DDPI once to sell before maturity, without authorising every sale.</p></div><button class="btn g" onclick="go('setup')">Activate DDPI ${ic('arrow','sm')}</button></div>`:''}
+  <div class="lbl" style="margin:0 0 10px 4px">Ongoing</div><div class="olist">${OR.filter(r=>r.g==='on').map(row).join('')}</div>
+  <div class="lbl" style="margin:24px 0 10px 4px">Past</div><div class="olist">${OR.filter(r=>r.g==='past').map(row).join('')}</div>
+ </div>
+ <aside class="stack sticky">${detail()}${helpCard()}</aside></div></div>`};
+
+/* ================= Modals ================= */
+const mh=t=>`<div class="mh"><h2 id="mt">${t}</h2><button class="x" onclick="closeM()" aria-label="Close">${ic('close','sm')}</button></div>`;
+const MD={
+how:()=>`${mh('How Sell Anytime works')}<div class="mb">
+ ${[['Pick an eligible bond','Look for the Sell Anytime tag on bond cards.'],['One-time setup','Open a GoldenPi demat, activate DDPI, and keep your units there.'],['Sell from your portfolio','Choose units, see your exact amount, and confirm with OTP.'],['Get paid','Orders before 1:00 PM IST settle the same working day.']].map((x,i)=>`<div class="hs"><span class="n">${i+1}</span><div><div class="m">${x[0]}</div><p class="cap">${x[1]}</p></div></div>`).join('')}
+ <div class="note neu" style="margin:12px 0 20px"><span class="cap" style="color:inherit">${FP}</span></div>
+ <button class="btn g f" onclick="closeM()">Got it</button></div>`,
+kit:()=>`${mh('Move your units to GoldenPi')}<div class="mb"><p class="sub" style="margin-bottom:16px">Share these details with your current broker or DP.</p>
+ <div class="vid"><div style="text-align:center"><span class="play" style="margin:0 auto 8px">${ic('play')}</span><span class="cap" style="color:#ddd">How to transfer · 2 min · captions on</span></div></div>
+ ${[['Target DP ID','IN300000'],['Target client ID','12345678'],['ISIN','INE814O07600'],['Quantity','3']].map(([l,v])=>`<div class="cprow"><div><div class="cap">${l}</div><div class="b num">${v}</div></div><button class="btn lnk" onclick="copy('${v}','${l}')">${ic('copy','sm')} Copy</button></div>`).join('')}
+ <p class="cap" style="margin:8px 0 20px">Your broker may charge a small transfer fee. Transfers usually take 1–3 working days.</p>
+ <button class="btn g f" onclick="S.xreq=true;S.md='';toast('We’ll notify you when units arrive');draw()">I’ve raised the transfer</button>
+ <button class="btn lnk" style="margin-top:14px;width:100%" onclick="closeM()">I’ll do it later</button></div>`,
+otp:()=>`${mh('Verify to place order')}<div class="mb">
+ <div class="note neu"><div style="flex:1"><div class="between"><span class="cap">Selling</span><b>${S.n} unit${S.n>1?'s':''} of NeoGrowth</b></div><div class="between" style="margin-top:4px"><span class="cap">You’ll receive</span><b class="net num">${fmt(net(S.n))}</b></div></div></div>
+ <p class="sub" style="margin-top:16px;text-align:center">Enter the 6-digit OTP sent to <b>+91 ••••• •4321</b> and <b>ro•••••@gmail.com</b></p>
+ <div class="otp" role="group" aria-label="One-time password">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="1" autocomplete="${i?'off':'one-time-code'}" aria-label="Digit ${i+1}">`).join('')}</div>
+ <p class="cap" style="text-align:center;margin-bottom:20px" id="rs"></p>
+ <button id="v" class="btn g f" disabled onclick="place()">Verify and sell</button>
+ <button class="btn lnk" style="margin-top:14px;width:100%" onclick="closeM()">Back to summary</button></div>`,
+done:()=>`<div class="mb" style="padding-top:28px;text-align:center"><div class="hic ok">${ic('check','lg')}</div>
+ <h2>Early Sell order placed</h2><div class="big net num" style="margin:8px 0 4px">${fmt(S.o.net)}</div><p class="sub">${S.o.n} unit${S.o.n>1?'s':''} of NeoGrowth · price locked</p>
+ <div class="note neu" style="text-align:left;margin:20px 0"><div style="flex:1">
+  <div class="kv" style="padding:4px 0"><span class="k">Settles</span><b>${S.o.s}</b></div>
+  <div class="kv" style="padding:4px 0"><span class="k">Paid to</span><b>HDFC Bank ••4321</b></div>
+  <div class="kv" style="padding:4px 0"><span class="k">Order ID</span><span class="row" style="gap:6px"><b>GP-SELL-10482</b><button class="btn lnk" onclick="copy('GP-SELL-10482','Order ID')" aria-label="Copy order ID">${ic('copy','sm')}</button></span></div></div></div>
+ <p class="cap" style="margin-bottom:20px">We’ll notify you at every step. This order can’t be cancelled.</p>
+ <button class="btn k f" onclick="go('orders')">Track order</button>
+ <button class="btn lnk" style="margin-top:14px;width:100%" onclick="go('portfolio')">Back to portfolio</button></div>`,
+g1:()=>`<div class="mb" style="padding-top:28px;text-align:center"><div class="hic err">${ic('alert','lg')}</div><h2>Units aren’t available</h2>
+ <p class="sub" style="margin:8px 0 20px">We couldn’t find ${S.n} free unit${S.n>1?'s':''} of NeoGrowth in your GoldenPi demat. They may be pledged or still in transfer. Nothing was sold.</p>
+ <button class="btn g f" onclick="go('portfolio')">Check my holdings</button><button class="btn lnk" style="margin-top:14px;width:100%" onclick="closeM()">Change units</button></div>`,
+g3:()=>`<div class="mb" style="padding-top:28px;text-align:center"><div class="hic amb">${ic('pause','lg')}</div><h2>Selling is paused for now</h2>
+ <p class="sub" style="margin:8px 0 20px">Sell Anytime on NeoGrowth is temporarily paused. Orders already placed aren’t affected, and nothing was sold.</p>
+ <button class="btn g f" onclick="S.md='';toast('We’ll notify you when selling resumes');draw()">Notify me when it resumes</button><button class="btn lnk" style="margin-top:14px;width:100%" onclick="go('portfolio')">Back to portfolio</button></div>`,
+};
+
+/* ================= Render ================= */
+const rsTxt=()=>S.rs>0?'Resend OTP in 0:'+String(S.rs).padStart(2,'0'):`<button class="btn lnk" onclick="S.rs=30;toast('OTP sent again');draw()">Resend OTP</button>`;
+const drawToast=()=>{document.getElementById('tst').innerHTML=S.toast?`<div class="toast" role="status">${ic('check','sm')}${S.toast}</div>`:''};
+const draw=window.draw=()=>{
+ document.getElementById('app').innerHTML=nav()+`<main>${V[S.p]()}</main>`;
+ const md=document.getElementById('md');
+ md.innerHTML=S.md?`<div class="scrim" onclick="if(event.target===this&&S.md!=='done')closeM()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">${MD[S.md]()}</div></div>`:'';
+ if(S.md==='otp')wireOtp();else{const f=md.querySelector('.modal button');if(f)f.focus()}
+};
+const wireOtp=()=>{const ins=[...document.querySelectorAll('.otp input')],v=document.getElementById('v');document.getElementById('rs').innerHTML=rsTxt();
+ const upd=()=>{v.disabled=ins.some(i=>!/^\d$/.test(i.value))};
+ ins.forEach((el,i)=>{
+  el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&ins[i+1])ins[i+1].focus();upd()});
+  el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&ins[i-1])ins[i-1].focus();if(e.key==='Enter'&&!v.disabled)place()});
+  el.addEventListener('paste',e=>{const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(d){e.preventDefault();d.split('').forEach((c,j)=>ins[j]&&(ins[j].value=c));(ins[d.length]||ins[5]).focus();upd()}});
+ });ins[0].focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.md&&S.md!=='done')closeM()});
+const ticker=setInterval(()=>{
+ if(S.p==='sell'&&!S.md&&S.q>0){S.q--;const t=document.getElementById('tm'),l=document.getElementById('lock');
+  if(t){t.textContent=S.q?'Price valid '+mmss(S.q):'Price expired';if(l)l.className='lock '+(S.q<=0?'exp':S.q<=60?'low':'')}if(!S.q)draw()}
+ if(S.md==='otp'&&S.rs>0){S.rs--;const r=document.getElementById('rs');if(r)r.innerHTML=rsTxt()}
+},1000);
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond nomination – GoldenPi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{
+  --bg:#f7f5f2; --card:#fff; --ink:#322811; --muted:#6b665c; --menu:#585858;
+  --line:#ece7dd; --divider:rgba(50,40,17,.05); --dash:#d8cfbd; --tint:#f3efe8; --tint-ink:#514834;
+  --gold:#e6b325; --gold-ink:#8a6400; --ok-bg:#e8f7ee; --ok:#0a7a3d; --err:#c0392b; --nav:#050505;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;font-weight:500;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Top nav — Figma 923:1835 (Navbar / Logged in, current = Bonds) */
+.nav{position:sticky;top:0;z-index:5;background:rgba(5,5,5,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.05);height:69px;display:flex;align-items:center;justify-content:space-between;padding:0 140px;overflow:hidden}
+.nav-l,.nav-r,.acts{display:flex;align-items:center}
+.nav-l{gap:28px;height:100%}.nav-r{gap:28px}.acts{gap:10px}
+.logo{position:relative;display:block;width:132px;height:39.3px;flex:none}
+.logo img{position:absolute;display:block}
+.logo .mk{top:.03px;left:.21px;width:37.42px;height:37.77px}
+.logo .tx{top:9.13px;left:44.05px;width:87.15px;height:14.92px}
+.links{display:flex;gap:2px;height:100%}
+.links a{position:relative;display:flex;align-items:center;height:100%;padding:0 14px;color:rgba(255,255,255,.6);font-weight:500;font-size:15px;line-height:22.5px;letter-spacing:.1px;text-decoration:none;white-space:nowrap}
+.links a:hover{color:#fff}
+.links a.cur{color:#fff;font-weight:700}
+.links a.cur::after{content:"";position:absolute;left:50%;bottom:-7px;width:76px;height:25px;transform:translateX(-50%) rotate(180deg);mix-blend-mode:lighten;background:url(assets/nav-glow.png) -20.11% -60%/137.66% 128.51% no-repeat;pointer-events:none}
+.search{width:363px;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:linear-gradient(179.2deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,0) 90.09%),rgba(255,255,255,.02);display:flex;align-items:center;gap:10px;padding:0 16px}
+.search img{width:20px;height:20px}
+.search span{color:rgba(255,255,255,.6);font-weight:400;font-size:13.5px;line-height:20.3px;white-space:nowrap}
+.pill-btn{height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.02);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;line-height:21px}
+.pill-btn:hover{border-color:rgba(255,255,255,.3)}
+.bell{width:40px}.bell img{width:20px;height:20px}
+.portfolio{gap:8px;padding:0 16px}.portfolio img{width:28px;height:28px;object-fit:cover}
+.avatar{width:40px;padding:0}
+
+/* Layout */
+.body{width:1200px;max-width:100%;margin:0 auto;padding:32px 0 64px}
+.main{display:flex;gap:30px;align-items:flex-start}
+
+/* Sidebar */
+.side{width:360px;flex:none;background:var(--card);border-radius:20px;padding:28px 20px;display:flex;flex-direction:column;gap:24px}
+.sel{display:flex;justify-content:space-between;padding:0 8px;font-weight:600;font-size:13px;color:var(--muted);line-height:12px}
+.prof{display:flex;gap:16px;align-items:center;padding:0 8px}
+.prof img{width:56px;height:56px;border-radius:999px}
+.prof .nm{display:flex;gap:6px;align-items:center;font-weight:600;font-size:17px;line-height:26px}
+.prof .id{font-size:13px;color:var(--muted);line-height:20px}
+.hr{height:1px;background:var(--divider)}
+.menu{display:flex;flex-direction:column;gap:8px}
+.mi{display:flex;gap:14px;align-items:center;height:50px;padding:0 16px;border-radius:12px;color:var(--menu);font-size:15px;text-decoration:none}
+.mi.on{background:var(--tint);color:var(--ink);font-weight:600}
+.mi:not(.on):hover{background:#faf8f4}
+
+/* Content card */
+.content{flex:1;min-width:0;background:var(--card);border-radius:20px;padding:28px 32px;display:flex;flex-direction:column;gap:24px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.head h1{font-weight:600;font-size:22px;line-height:30px}
+.head p{font-size:14px;line-height:22px;color:var(--muted);margin-top:4px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-weight:600;font-size:12px;line-height:18px;background:var(--tint);color:var(--tint-ink);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.lg{padding:4px 10px;font-size:13px;line-height:20px}
+
+/* Stepper */
+.steps{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.st{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.st i{width:22px;height:22px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:600}
+.st.on{color:var(--ink);font-weight:600}.st.on i{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.st.done i{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok)}
+.steps .ln{flex:1;height:1px;background:var(--line);min-width:16px}
+
+/* Nominee card */
+.nc{border:1px solid var(--line);border-radius:20px;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;gap:14px;align-items:center}
+.ini{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex:none}
+.nm2{display:flex;gap:8px;align-items:center;font-weight:600;font-size:16px;line-height:24px}
+.sub{font-size:13px;color:var(--muted);line-height:20px}
+.icon-btn{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#c99a12}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn:hover{background:var(--tint)}
+.top .x{margin-left:auto;color:var(--muted)}
+.grid{display:flex;flex-wrap:wrap;gap:16px 24px}
+.f{width:156px}
+.f .l{font-size:13px;line-height:24px;color:var(--muted)}
+.f .v{font-weight:600;font-size:15px;line-height:22px}
+
+/* Form */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;color:var(--muted);line-height:20px}
+.fld input,.fld select{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:15px;outline:none;appearance:none;-webkit-appearance:none}
+.fld select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%236b665c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.75 9 11.25l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.fld input:focus,.fld select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(230,179,37,.18)}
+.dob{position:relative}
+.dob input:not(.dpick){width:100%;padding-right:48px}
+.dob .cal{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.dob .cal:hover{background:var(--tint);color:var(--ink)}
+.dob .dpick{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.fld.bad .dob input{border-color:var(--err)}
+.fld .err{font-size:12px;color:var(--err);display:none}
+.fld.bad input,.fld.bad select{border-color:var(--err)}
+.fld.bad .err{display:block}
+.guard{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;background:#faf8f4;border-radius:14px;padding:16px}
+.guard p{grid-column:1/-1;font-size:13px;color:var(--tint-ink)}
+
+/* Allocation */
+.alloc-h{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;color:var(--tint-ink)}
+.bar{height:4px;border-radius:999px;background:#f5f3ef;display:flex;gap:2px;overflow:hidden;margin-top:10px}
+.bar span{height:100%;border-radius:999px;background:linear-gradient(178.67deg,#fdf2d0 0%,#e6b325 50%,#b38600 100%)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:6px;height:6px;border-radius:999px;margin-right:6px;vertical-align:middle;background:linear-gradient(135deg,#fdf2d0 0%,#e6b325 50%,#b38600 100%)!important}
+.pill.warn{background:#fdf3dc;color:var(--gold-ink)}
+
+/* Buttons */
+.add{border:1px dashed var(--dash);border-radius:14px;height:48px;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--gold-ink);font-weight:600;font-size:14px;width:100%}
+.add svg{width:16px;height:16px}
+.add:hover{background:#fffbf0}
+.add[disabled]{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:12px;justify-content:flex-end}
+.btns .btn{min-width:160px}
+/* Sticky action bar inside the content card */
+.btns{position:sticky;bottom:0;z-index:2;background:#fff;margin:0 -32px -28px;padding:16px 32px 20px;border-radius:0 0 20px 20px}
+.btn{height:48px;padding:0 28px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.p{background:linear-gradient(90deg,#f6e3a8 0%,#e6b325 50%,#b38600 100%);color:#322811;filter:drop-shadow(0 4px 6px rgba(179,134,0,.18))}
+.btn.p:hover{background:linear-gradient(90deg,#f2da8f 0%,#dcaa1e 50%,#a67c00 100%)}
+.btn.o{border:1px solid var(--dash);color:var(--ink)}
+.btn.o:hover{background:#faf8f4}
+.btn svg{width:16px;height:16px}
+
+/* Empty */
+.empty{align-items:center;text-align:center;padding:36px 32px}
+.empty .ring{width:64px;height:64px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold-ink)}
+.empty .ring svg{width:28px;height:28px}
+.empty h2{font-weight:600;font-size:16px;line-height:24px;margin-top:4px}
+.empty p{font-size:14px;line-height:22px;color:var(--muted);max-width:420px}
+.empty .btn{margin-top:8px}
+
+.note{display:flex;gap:10px;align-items:flex-start;background:#faf8f4;border-radius:14px;padding:14px 16px;font-size:13px;line-height:20px;color:var(--tint-ink)}
+.note svg{width:16px;height:16px;margin-top:2px;color:var(--gold-ink)}
+
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(5,5,5,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:20px;width:480px;max-width:100%;padding:32px;position:relative;display:flex;flex-direction:column;gap:20px}
+.modal .close{position:absolute;top:20px;right:20px;color:var(--muted);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.modal .close:hover{background:var(--tint)}
+.modal h3{font-weight:600;font-size:18px;line-height:26px}
+.modal .s{font-size:14px;line-height:22px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:4px}
+.modal .s b{color:var(--ink);font-weight:600}
+.otp{display:flex;gap:10px}
+.otp input{width:52px;height:56px;border:1px solid var(--line);border-radius:12px;text-align:center;font-size:20px;font-weight:600;outline:none}
+.otp input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(230,179,37,.18)}
+.timer{font-size:13px;color:var(--muted)}
+.timer button{color:var(--gold-ink);font-weight:600;font-size:13px}
+.timer button[disabled]{color:var(--muted);opacity:.6;cursor:default}
+.modal.ok{align-items:center;text-align:center}
+.modal.ok .badge{width:72px;height:72px;border-radius:999px;background:var(--ok-bg);color:var(--ok);display:flex;align-items:center;justify-content:center}
+.modal.ok .badge svg{width:36px;height:36px;stroke-width:2}
+.modal .btn{width:100%}
+
+/* Flow sidebar (add-nominee) — matches Figma 925:4978 exactly */
+#flowSide{width:360px;padding:20px 20px 34px;gap:13px;display:flex;flex-direction:column}
+#flowSide[hidden]{display:none!important}
+.prog{padding:20px 32px 12px;display:flex;flex-direction:column;gap:4px}
+.prog .k{font-weight:500;font-size:12px;line-height:15px;color:#948b77}
+.prog .v{font-weight:600;font-size:12px;line-height:16px;letter-spacing:.12px;color:#514834}
+.prog .track{height:4px;border-radius:999px;background:#f5f3ef;margin-top:8px;overflow:hidden}
+.prog .track span{display:block;height:4px;border-radius:999px;background:linear-gradient(178.67deg,#fdf2d0 0%,#e6b325 50%,#b38600 100%)}
+.vsteps{list-style:none;position:relative;padding:8px 0 0 25px;height:271px}
+.vsteps::before{content:"";position:absolute;left:37px;top:24px;height:204px;width:1px;background:#f1f5f9}
+.vs{display:flex;gap:16px;align-items:flex-start;padding:12px 0;margin-bottom:-8px;position:relative}
+.vs .dot{width:24px;height:24px;border-radius:999px;flex:none;background:#fff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:10px;line-height:15px;color:#94a3b8}
+.vs.on .dot{border:0;background:linear-gradient(135deg,#fdf2d0 0%,#e6b325 50%,#b38600 100%);color:#514834}
+.vs.done .dot{border:0;background:#22c55e;color:#514834}
+.vs .txt{display:flex;flex-direction:column;gap:8px;padding-top:3px;width:175px}
+.vs .t{font-weight:600;font-size:12px;line-height:16px;letter-spacing:.12px;text-transform:capitalize;color:#94a3b8;white-space:nowrap}
+.vs .d{font-weight:500;font-size:12px;line-height:15px;color:#94a3b8}
+.vs.on .t,.vs.done .t{color:#514834}
+.vs.on .d,.vs.done .d{color:#948b77}
+.help{margin:0 24px;background:#fcfaf5;border-radius:14px;padding:16px;height:93px}
+.help .h{display:flex;gap:8px;align-items:center;font-weight:600;font-size:10px;line-height:15px;letter-spacing:1px;text-transform:uppercase;color:#514834}
+.help .h i{width:7px;height:7px;border-radius:999px;background:#22c55e}
+.help p{font-weight:500;font-size:10px;line-height:16px;color:#514834;padding-top:8px}
+.help a{display:block;font-weight:500;font-size:10px;line-height:16px;color:#a67c00;padding-top:4px;text-decoration:none}
+.help a:hover{text-decoration:underline}
+.msteps{display:none}
+
+/* Document viewer (e-sign) */
+.dv{position:fixed;inset:0;z-index:9;background:#f3f3f3;display:none;flex-direction:column}
+.dv.show{display:flex}
+.dv-top{height:56px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px}
+.dv-top .ttl{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-top .btn{height:38px;padding:0 14px;font-size:14px;min-width:0}
+.dv-top .close{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.dv-top .close:hover{background:var(--tint)}
+.dv-scroll{flex:1;overflow:auto;padding:16px 16px 24px}
+.pg-l{max-width:794px;margin:0 auto 8px;font-size:13px;color:var(--muted)}
+.pg{max-width:794px;margin:0 auto 20px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:40px 44px;font-size:11.5px;line-height:1.55;color:#1f1f1f}
+.pg h2{text-align:center;font-size:16px;font-weight:600;letter-spacing:.04em}
+.pg h3{font-size:12.5px;font-weight:600;margin:16px 0 8px}
+.pg .c{text-align:center;color:#555;margin-bottom:14px}
+.pg table{width:100%;border-collapse:collapse;margin:8px 0}
+.pg th,.pg td{border:1px solid #cfcfcf;padding:6px 7px;text-align:left;vertical-align:top}
+.pg th{background:#f6f4ef;font-weight:600}
+.pg .kv{display:grid;grid-template-columns:repeat(4,auto);gap:6px 16px;justify-content:start}
+.pg .kv b{font-weight:600}
+.pg p,.pg li{margin:6px 0}
+.pg ol{padding-left:18px}
+.pg .sig{margin-top:22px;display:flex;justify-content:space-between;gap:16px;color:#555}
+.pg .fill{color:#0b3d91;font-weight:600}
+.tbl-wrap{overflow-x:auto}
+.dv-bar{flex:none;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(50,40,17,.06);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.dv-bar .in{max-width:794px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.dv-bar p{font-size:13px;line-height:20px;color:var(--tint-ink)}
+.dv-bar p b{color:var(--ink);font-weight:600}
+.dv-bar .btn{width:100%}
+.dv-box{display:flex;flex-direction:column;width:100%;height:100%;background:#f3f3f3}
+@media (min-width:861px){
+  .dv{background:rgba(5,5,5,.55);align-items:center;justify-content:center;padding:24px}
+  .dv-box{width:min(880px,100%);height:min(90vh,960px);border-radius:20px;overflow:hidden;box-shadow:0 24px 64px rgba(5,5,5,.25)}
+  .dv-top{padding:0 20px}
+}
+@media print{.dv-box{height:auto;width:auto;box-shadow:none;border-radius:0}}
+@media (min-width:861px){.dv-bar .in{flex-direction:row;align-items:center}.dv-bar p{flex:1}.dv-bar .btn{width:auto;min-width:220px}}
+@media (max-width:600px){.pg{padding:20px 16px;font-size:10.5px}.pg .kv{grid-template-columns:auto auto}.dv-top .dl span{display:none}}
+@media print{body>*:not(.dv){display:none!important}.dv{position:static;display:flex!important}.dv-top,.dv-bar,.pg-l{display:none}.dv-scroll{overflow:visible;padding:0}.pg{box-shadow:none;page-break-after:always;margin:0}}
+
+[hidden]{display:none!important}
+
+/* Responsive */
+@media (max-width:1439px){.nav{padding:0 24px}}
+@media (max-width:1240px){.body{padding:32px 24px 64px}}
+@media (max-width:1180px){.search{width:240px}}
+.msearch{display:none}
+/* Mobile top bar — Figma 928:10810 (phones, <1000px) */
+@media (max-width:999px){
+  .nav{height:61px;padding:0 20px;background:#050505;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:rgba(255,255,255,.1)}
+  .links,.search,.portfolio{display:none}
+  .msearch{display:flex}
+  .acts{gap:8px}
+  .pill-btn{border-color:rgba(255,255,255,.2)}
+  .logo{width:116px;height:34.6px}
+  .logo .mk{top:.02px;left:.19px;width:32.88px;height:33.25px}
+  .logo .tx{top:8.03px;left:38.71px;width:76.58px;height:13.12px}
+}
+@media (max-width:1024px){.side{width:300px}}
+@media (max-width:860px){
+  .main{flex-direction:column}.side,#flowSide{display:none}
+  .body{padding:16px 16px 48px}
+  /* Mobile follows Figma 865:7442: one card, back-row title, divider-split sections */
+  .content{width:100%;padding:16px 18px 20px;gap:20px}
+  .mback{display:flex;align-items:center;gap:14px;padding-bottom:16px;margin-bottom:-4px;border-bottom:1px solid var(--divider);width:100%;text-align:left}
+  .mback button{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--ink);margin-left:2px}
+  .mback button svg{width:20px;height:20px}
+  .mback span{font-size:15px;line-height:22px;color:var(--menu)}
+  .head h1{display:none}
+  .head{flex-direction:row;align-items:center;justify-content:space-between}
+  .head p{margin:0;font-size:13px;line-height:20px}
+  .empty{padding:16px 18px 32px}
+  .empty .mback{margin-bottom:12px}
+  /* nominee blocks become flat sections */
+  .nc{border:0;border-radius:0;padding:20px 0 0;border-top:1px solid var(--divider);gap:14px}
+  .head + .nc, .head + div + .nc{border-top:0;padding-top:0}
+  .top{gap:12px}
+  .ini{width:36px;height:36px;font-size:13px}
+  .nm2{font-size:17px;line-height:24px}
+  .grid{gap:16px 24px}
+  .f{width:calc(50% - 12px)}
+  .f .l{font-size:13px;line-height:20px;margin-bottom:4px}
+  .f .v{font-size:14px;line-height:20px}
+  .form,.guard{grid-template-columns:1fr;gap:14px}
+  .fld input,.fld select{height:46px}
+  .guard{padding:14px}
+  .alloc-h{font-size:15px}
+  .add{height:46px}
+  .btns{position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;border-radius:0;border-top:1px solid var(--line);flex-direction:row;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .content:has(.btns){margin-bottom:56px}.btns .btn{flex:1;min-width:0;padding:0 12px;height:44px;font-size:14px}.btns .btn.p{flex:1.6}
+  .otp input{width:calc((100% - 50px)/6)}
+  .modal{padding:28px 20px}
+}
+@media (min-width:861px){.mback{display:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-user" viewBox="0 0 18 18"><circle cx="9" cy="5.6" r="3"/><path d="M3 15.75c0-3 2.7-4.5 6-4.5s6 1.5 6 4.5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 18 18"><path d="M2.25 6.75 9 3l6.75 3.75M3 15h12M4.5 8.25v4.5M7.5 8.25v4.5M10.5 8.25v4.5M13.5 8.25v4.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 18 18"><path d="m9 2.25 6.75 3.75L9 9.75 2.25 6 9 2.25Z"/><path d="m2.25 9 6.75 3.75L15.75 9M2.25 12l6.75 3.75L15.75 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 18 18"><circle cx="6.75" cy="6" r="2.6"/><path d="M1.5 15c0-2.6 2.3-4 5.25-4S12 12.4 12 15"/><path d="M11.6 3.6a2.6 2.6 0 0 1 0 4.8M13.5 11.2c1.8.5 3 1.7 3 3.8"/></symbol>
+  <symbol id="i-down" viewBox="0 0 18 18"><path d="M9 3v8.25M5.25 7.5 9 11.25l3.75-3.75M3.75 15h10.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 18 18"><path d="M9 2.25 3.75 4.5v4.1c0 3.2 2.2 5.9 5.25 6.9 3-1 5.25-3.7 5.25-6.9V4.5L9 2.25Z"/><path d="m6.75 9 1.5 1.5 3-3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.75"/><path d="M9 8.25v3.75M9 6h.01"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 18 18"><path d="M7.5 15.75H4.5A1.5 1.5 0 0 1 3 14.25V3.75a1.5 1.5 0 0 1 1.5-1.5h3M12 12.75 15.75 9 12 5.25M15.75 9H6.75"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="m5.25 3.5 3.5 3.5-3.5 3.5"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 18 18"><path d="M4.5 6.75 9 11.25l4.5-4.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 16 16"><path d="M11.3 2.3a1.6 1.6 0 0 1 2.3 2.3L5 13.3l-3 .7.7-3 8.6-8.7Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.3v9.4M3.3 8h9.4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 18 18"><rect x="2.6" y="3.4" width="12.8" height="12" rx="2"/><path d="M2.6 7.2h12.8M6 1.9v3M12 1.9v3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M16 10H4M9 5l-5 5 5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 18 18"><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.7 4h10.6M6 4V2.7h4V4M4 4l.7 9.3h6.6L12 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 18 18"><path d="m3.75 9.4 3.4 3.35 7.1-7.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 18 18"><circle cx="8.25" cy="8.25" r="4.9"/><path d="m15 15-3.2-3.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 18 18"><path d="M13.5 6.75a4.5 4.5 0 0 0-9 0c0 5.25-2.25 6.75-2.25 6.75h13.5S13.5 12 13.5 6.75ZM10.3 15.75a1.5 1.5 0 0 1-2.6 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="nav-l">
+    <a class="logo" href="#" aria-label="GoldenPi home">
+      <img class="mk" src="assets/logo-icon.svg" alt="">
+      <img class="tx" src="assets/logo-text.svg" alt="">
+    </a>
+    <nav class="links"><a class="cur" href="#" aria-current="page">Bonds</a><a href="#">FD</a><a href="#">Bond Utsav</a><a href="#">Refer &amp; Earn</a></nav>
+  </div>
+  <div class="nav-r">
+    <div class="search"><img src="assets/search.svg" alt=""><span>Search for bonds, FD or IPO</span></div>
+    <div class="acts">
+      <button class="pill-btn bell msearch" aria-label="Search"><img src="assets/header-search.svg" alt=""></button>
+      <button class="pill-btn bell" aria-label="Notifications"><img src="assets/bell.svg" alt=""></button>
+      <button class="pill-btn portfolio"><img src="assets/portfolio.png" alt="">Portfolio</button>
+      <button class="pill-btn avatar" aria-label="Account">RS</button>
+    </div>
+  </div>
+</header>
+
+<div class="body">
+
+  <div class="main">
+    <aside class="side" id="flowSide" hidden>
+      <div class="prog">
+        <div class="k">Your Details</div>
+        <div class="v">Progress: <span id="pct">25</span>%</div>
+        <div class="track"><span id="bar" style="width:25%"></span></div>
+      </div>
+      <ol class="vsteps" id="vsteps"></ol>
+      <div class="help">
+        <div class="h"><i></i>Help is here</div>
+        <p style="margin:0">Your safety is our priority.</p>
+        <a href="#">How we protect you →</a>
+      </div>
+    </aside>
+    <aside class="side" id="profSide">
+      <div class="sel">Selected profile <svg class="i"><use href="#i-chev-d"/></svg></div>
+      <div class="prof">
+        <img src="assets/profile-photo.png" alt="">
+        <div>
+          <div class="nm">Rohit Sharma
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.67" fill="#0A7A3D"/><path d="m5 8.33 2 2L11 6" stroke="#fff" stroke-width="1.47" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="id">ID: RM1234</div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <nav class="menu">
+        <a class="mi" href="#"><svg class="i"><use href="#i-user"/></svg>Account details</a>
+        <a class="mi" href="#"><svg class="i"><use href="#i-bank"/></svg>Bank account details</a>
+        <a class="mi" href="#"><svg class="i"><use href="#i-layers"/></svg>Demat</a>
+        <a class="mi on" href="#"><svg class="i"><use href="#i-users"/></svg>Bond nomination</a>
+        <a class="mi" href="#"><svg class="i"><use href="#i-down"/></svg>Reports &amp; documents</a>
+        <a class="mi" href="#"><svg class="i"><use href="#i-shield"/></svg>Security</a>
+        <a class="mi" href="#"><svg class="i"><use href="#i-info"/></svg>Other information</a>
+      </nav>
+      <div class="hr"></div>
+      <a class="mi" href="#"><svg class="i"><use href="#i-logout"/></svg>Logout</a>
+    </aside>
+
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<!-- OTP modal -->
+<div class="ov" id="otpOv" role="dialog" aria-modal="true" aria-labelledby="otpT">
+  <div class="modal">
+    <button class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    <div>
+      <h3 id="otpT">Verify with OTP</h3>
+      <div class="s">Sent to <b>+91 ••••• •8846</b></div>
+    </div>
+    <div class="otp" id="otp"></div>
+    <div class="fld" id="otpErr" style="margin-top:-12px"><span class="err">Enter the 6-digit OTP.</span></div>
+    <button class="btn p" id="verify">Verify &amp; e-sign</button>
+    <div class="timer">OTP valid for <span id="tm">09:59</span> · <button id="resend" disabled>Resend OTP</button></div>
+  </div>
+</div>
+
+<!-- Nomination form viewer -->
+<div class="dv" id="dv" role="dialog" aria-modal="true" aria-labelledby="dvT">
+ <div class="dv-box">
+  <div class="dv-top">
+    <button class="close" id="dvClose" aria-label="Back to review"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="ttl" id="dvT">Nomination form</div>
+    <button class="btn o dl" id="dvPdf"><svg class="i"><use href="#i-down"/></svg><span>Download PDF</span></button>
+  </div>
+  <div class="dv-scroll" id="dvPages"></div>
+  <div class="dv-bar"><div class="in">
+    <p>I, <b>ROHIT SHARMA</b>, agree to e-sign this document using my Aadhaar number, which is linked to my mobile number.</p>
+    <button class="btn p" id="dvSign">Proceed to e-sign</button>
+  </div></div>
+ </div>
+</div>
+
+<!-- Success modal -->
+<div class="ov" id="okOv" role="dialog" aria-modal="true" aria-labelledby="okT">
+  <div class="modal ok">
+    <div class="badge"><svg class="i"><use href="#i-check"/></svg></div>
+    <div>
+      <h3 id="okT">Nomination updated</h3>
+      <p class="s" style="justify-content:center">Your e-signed nomination form has been submitted to CDSL.</p>
+    </div>
+    <button class="btn p" id="done">View nominees</button>
+  </div>
+</div>
+
+<script>
+const REL = ['Spouse','Son','Daughter','Father','Mother','Brother','Sister','Grandfather','Grandmother','Other'];
+const GREL = ['Father','Mother','Brother','Sister','Grandfather','Grandmother','Legal guardian'];
+const COLORS = ['#b38600','#e6b325','#f0d98c'];
+const MAX = 3;
+let state = { step:'empty', nominees:[], saved:[] };
+const $ = s => document.querySelector(s);
+const view = $('#view');
+const ic = (id) => `<svg class="i"><use href="#i-${id}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = n => n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase() || '?';
+const age = d => { if(!d) return 99; const b=new Date(d), t=new Date(); let a=t.getFullYear()-b.getFullYear(); if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate())) a--; return a; };
+const fmt = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const toDmy = iso => iso ? iso.split('-').reverse().join('/') : '';
+const fromDmy = v => { const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v); if(!m) return ''; const [_,d,mo,y]=m, dt=new Date(+y,+mo-1,+d);
+  if(dt.getFullYear()!=+y||dt.getMonth()!=+mo-1||dt.getDate()!=+d||dt>new Date()||+y<1900) return ''; return `${y}-${mo}-${d}`; };
+const blank = () => ({name:'',rel:'',dob:'',pct:'',gname:'',grel:''});
+const total = list => list.reduce((s,n)=>s+(+n.pct||0),0);
+
+const FLOW=[['Nomination Details',"Let's make this official"],['Review Nomination Details','Check everything before you sign'],['E-Sign','Your details are safe with us'],['Nomination Updated','Submitted to your depository']];
+function flowSide(active){
+  const inFlow = active>=0;
+  $('#flowSide').hidden=!inFlow; $('#profSide').hidden=inFlow;
+
+  if(!inFlow) return;
+  const p=Math.round((active+1)/FLOW.length*100);
+  $('#pct').textContent=p; $('#bar').style.width=p+'%';
+  $('#vsteps').innerHTML=FLOW.map(([t,d],i)=>`<li class="vs ${i<active?'done':i===active?'on':''}" ${i===active?'aria-current="step"':''}>
+    <span class="dot">${i+1}</span><div class="txt"><div class="t">${t}</div><div class="d">${d}</div></div></li>`).join('');
+}
+function steps(active){
+  const s=['Nominee details','Review','E-sign'];
+  return `<div class="steps msteps">${s.map((t,i)=>`${i?'<span class="ln"></span>':''}<span class="st ${i<active?'done':i===active?'on':''}"><i>${i<active?'✓':i+1}</i><span class="lbl">${t}</span></span>`).join('')}</div>`;
+}
+const mback = t => `<div class="mback"><button data-back aria-label="Back">${ic('back')}</button><span>${t}</span></div>`;
+function head(t,p,right=''){ return mback(t) + `<div class="head"><div><h1>${t}</h1><p>${p}</p></div>${right}</div>`; }
+function field(l,v){ return `<div class="f"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`; }
+
+function allocBlock(list){
+  const t=total(list);
+  const pill = t===100 ? '<span class="pill ok">100% allocated</span>' : `<span class="pill warn">${t}% of 100% allocated</span>`;
+  return `<div><div class="alloc-h">Allocation for ${list.length} nominee${list.length>1?'s':''} ${pill}</div>
+    <div class="bar">${list.map((n,i)=>`<span style="width:${Math.min(+n.pct||0,100)}%"></span>`).join('')}</div>
+    <div class="legend">${list.map((n,i)=>`<span><i style="background:${COLORS[i]}"></i>${esc(n.name||'Nominee '+(i+1))} · ${+n.pct||0}%</span>`).join('')}</div></div>`;
+}
+
+function nomineeCard(n,i,editable){
+  const minor = age(n.dob)<18;
+  return `<div class="nc">
+    <div class="top"><div class="ini">${initials(n.name)}</div>
+      <div><div class="nm2">${esc(n.name)} ${minor?'<span class="pill">Minor</span>':''}
+        ${editable?`<button class="icon-btn" data-edit="${i}" aria-label="Edit ${esc(n.name)}">${ic('edit')}</button>`:''}</div>
+        <div class="sub">Nominee ${i+1}</div></div></div>
+    <div class="grid">${field('Relationship',n.rel)}${field('Date of birth',fmt(n.dob))}${field('Allocation percentage',(+n.pct)+'%')}
+      ${minor?field('Guardian',n.gname)+field('Guardian relationship',n.grel):''}</div>
+  </div>`;
+}
+
+function render(){
+  renderView();
+  const b=view.querySelector('[data-back]');
+  if(b) b.onclick=()=>{
+    const s=state.step;
+    if(s==='review') state.step='form';
+    else if(s==='form') state.step=state.saved.length?'list':'empty';
+    else { history.back(); return; }
+    render(); window.scrollTo(0,0);
+  };
+}
+function renderView(){
+  const s=state.step;
+  flowSide({form:0,review:1}[s] ?? -1);
+  if(s==='empty'){
+    view.className='content empty';
+    view.innerHTML=mback('Bond nomination')+`<div class="ring">${ic('users')}</div>
+      <h2>Protect your investments for the future</h2>
+      <p>Add a nominee so your bonds can be smoothly transferred to your chosen nominee when needed.</p>
+      <button class="btn p" id="start">${ic('plus')}Add nominee</button>`;
+    $('#start').onclick=()=>{ state.nominees=[blank()]; state.step='form'; render(); };
+    return;
+  }
+  view.className='content';
+  if(s==='form'){
+    const list=state.nominees;
+    view.innerHTML = head('Add nominees',`You can add up to ${MAX} nominees. Allocation must total 100%.`) + steps(0) +
+      list.map((n,i)=>{
+        const minor = n.dob && age(n.dob)<18;
+        return `<div class="nc" data-i="${i}">
+          <div class="top"><div class="ini">${n.name?initials(n.name):i+1}</div>
+            <div class="nm2">Nominee ${i+1} ${minor?'<span class="pill">Minor</span>':''}</div>
+            ${list.length>1?`<button class="icon-btn x" data-rm="${i}" aria-label="Remove nominee ${i+1}">${ic('trash')}</button>`:''}</div>
+          <div class="form">
+            <div class="fld"><label for="n${i}">Full name</label><input id="n${i}" data-k="name" value="${esc(n.name)}" placeholder="As per PAN" autocomplete="off"><span class="err">Enter the nominee's full name.</span></div>
+            <div class="fld"><label for="r${i}">Relationship</label><select id="r${i}" data-k="rel"><option value="">Select</option>${REL.map(r=>`<option ${n.rel===r?'selected':''}>${r}</option>`).join('')}</select><span class="err">Select a relationship.</span></div>
+            <div class="fld"><label for="d${i}">Date of birth</label><div class="dob"><input id="d${i}" data-dob="${i}" value="${n.dobText ?? toDmy(n.dob)}" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10" autocomplete="off"><button type="button" class="cal" data-cal="${i}" aria-label="Pick date of birth from calendar">${ic('cal')}</button><input type="date" class="dpick" id="dp${i}" value="${n.dob}" max="${new Date().toISOString().slice(0,10)}" tabindex="-1" aria-hidden="true"></div><span class="err">Enter a valid date of birth (DD/MM/YYYY).</span></div>
+            <div class="fld"><label for="p${i}">Allocation percentage</label><input id="p${i}" type="number" min="1" max="100" inputmode="numeric" data-k="pct" value="${n.pct}" placeholder="e.g. 50"><span class="err">Enter 1–100.</span></div>
+            ${minor?`<div class="guard"><p>This nominee is a minor. Add guardian details.</p>
+              <div class="fld"><label for="g${i}">Guardian name</label><input id="g${i}" data-k="gname" value="${esc(n.gname)}"><span class="err">Enter the guardian's name.</span></div>
+              <div class="fld"><label for="gr${i}">Guardian relationship</label><select id="gr${i}" data-k="grel"><option value="">Select</option>${GREL.map(r=>`<option ${n.grel===r?'selected':''}>${r}</option>`).join('')}</select><span class="err">Select a relationship.</span></div></div>`:''}
+          </div></div>`;}).join('') +
+      `<button class="add" id="more" ${list.length>=MAX?'disabled':''}>${ic('plus')}${list.length>=MAX?'Maximum 3 nominees':'Add another nominee'}</button>` +
+      `<div id="allocSlot">${list.length>1||list[0].pct? allocBlock(list):''}</div>` +
+      `<div class="fld" id="sumErr"><span class="err">Allocation across nominees must total 100%.</span></div>
+      <div class="btns"><button class="btn o" id="cancel">Skip</button><button class="btn p" id="next">Proceed</button></div>`;
+    view.querySelectorAll('[data-k]').forEach(el=>{
+      const i=+el.closest('[data-i]').dataset.i, k=el.dataset.k;
+      el.addEventListener(el.tagName==='SELECT'||k==='dob'?'change':'input',()=>{
+        state.nominees[i][k]=el.value; el.closest('.fld').classList.remove('bad');
+        if(k==='pct'){ const l=state.nominees; $('#allocSlot').innerHTML = l.length>1||l[0].pct ? allocBlock(l) : ''; $('#sumErr').classList.remove('bad'); }
+      });
+    });
+    const isMinor=d=>!!d&&age(d)<18;
+    const setDob=(i,iso,refocus,caret)=>{ const n=state.nominees[i], was=isMinor(n.dob);
+      n.dob=iso;
+      // redraw only when a complete date changes minor status; partial typing never redraws
+      if(iso && was!==isMinor(iso)){ render(); const el=$('#'+refocus); if(el){ el.focus(); const c=caret??el.value.length; el.setSelectionRange(c,c);} } };
+    view.querySelectorAll('[data-dob]').forEach(el=>{ const i=+el.dataset.dob;
+      el.addEventListener('input',e=>{
+        const pos=el.selectionStart, digitsBefore=el.value.slice(0,pos).replace(/\D/g,'').length;
+        const d=el.value.replace(/\D/g,'').slice(0,8);
+        // add slashes only after a full part is typed, so Backspace can remove them naturally
+        let v=d; if(d.length>2) v=d.slice(0,2)+'/'+d.slice(2); if(d.length>4) v=v.slice(0,5)+'/'+d.slice(4);
+        if(e.inputType!=='deleteContentBackward' && (d.length===2||d.length===4) && pos===el.value.length) v+='/';
+        el.value=v;
+        let c=0,seen=0; while(c<v.length && seen<digitsBefore){ if(/\d/.test(v[c])) seen++; c++; }
+        if(v[c]==='/' && e.inputType!=='deleteContentBackward') c++;
+        el.setSelectionRange(c,c);
+        state.nominees[i].dobText=v; el.closest('.fld').classList.remove('bad');
+        const iso=fromDmy(v); $('#dp'+i).value=iso; setDob(i,iso,el.id,c); });
+      el.addEventListener('blur',()=>{ if(el.value && !fromDmy(el.value)) el.closest('.fld').classList.add('bad'); });
+    });
+    view.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{ const dp=$('#dp'+b.dataset.cal); try{ dp.showPicker(); }catch(e){ dp.focus(); dp.click(); } });
+    view.querySelectorAll('.dpick').forEach(dp=>dp.addEventListener('change',()=>{ const i=+dp.id.slice(2); const t=$('#d'+i); t.value=toDmy(dp.value); state.nominees[i].dobText=t.value; t.closest('.fld').classList.remove('bad'); setDob(i,dp.value,'d'+i); }));
+    view.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ state.nominees.splice(+b.dataset.rm,1); render(); });
+    $('#more').onclick=()=>{ state.nominees.push(blank()); render(); };
+    $('#cancel').onclick=()=>{ state.step=state.saved.length?'list':'empty'; render(); };
+    $('#next').onclick=()=>{ if(validate()){ state.step='review'; render(); window.scrollTo(0,0);} };
+    return;
+  }
+  if(s==='review'){
+    view.innerHTML = head('Review nominee details','Please review your nominee details before you proceed.') + steps(1) +
+      allocBlock(state.nominees) + state.nominees.map((n,i)=>nomineeCard(n,i,true)).join('') +
+      `<div class="note">${ic('lock')}<span>You'll e-sign the nomination form with an OTP sent to your registered mobile number.</span></div>
+       <div class="btns"><button class="btn o" id="back">Skip</button><button class="btn p" id="esign">Proceed</button></div>`;
+    view.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ state.step='form'; render(); const el=$('#n'+b.dataset.edit); el&&el.focus(); });
+    $('#back').onclick=()=>{ state.step=state.saved.length?'list':'empty'; render(); window.scrollTo(0,0); };
+    $('#esign').onclick=openDoc;
+    return;
+  }
+  if(s==='list'){
+    view.innerHTML = head('Bond nomination','Manage your nominee information for seamless transfers.','<span class="pill ok lg">Nomination active</span>') +
+      state.saved.map((n,i)=>nomineeCard(n,i,true)).join('') +
+      (state.saved.length<MAX?`<button class="add" id="more">${ic('plus')}Add another nominee</button>`:'');
+    const edit=()=>{ state.nominees=state.saved.map(n=>({...n})); state.step='form'; render(); };
+    view.querySelectorAll('[data-edit]').forEach(b=>b.onclick=edit);
+    const m=$('#more'); m&&(m.onclick=()=>{ state.nominees=[...state.saved.map(n=>({...n})),blank()]; state.step='form'; render(); });
+  }
+}
+
+function validate(){
+  let ok=true;
+  state.nominees.forEach((n,i)=>{
+    const bad=(id,cond)=>{ if(cond){ ok=false; $('#'+id).closest('.fld').classList.add('bad'); } };
+    bad('n'+i, n.name.trim().length<2);
+    bad('r'+i, !n.rel);
+    bad('d'+i, !n.dob || new Date(n.dob)>new Date());
+    bad('p'+i, !(+n.pct>=1 && +n.pct<=100));
+    if(n.dob && age(n.dob)<18){ bad('g'+i, n.gname.trim().length<2); bad('gr'+i, !n.grel); }
+  });
+  const sum=$('#sumErr'); sum.classList.toggle('bad', ok && total(state.nominees)!==100);
+  if(ok && total(state.nominees)!==100) ok=false;
+  if(!ok){ const f=view.querySelector('.bad input, .bad select'); f&&f.focus(); }
+  return ok;
+}
+
+/* OTP */
+let timer;
+function openOtp(){
+  const box=$('#otp'); box.innerHTML=Array.from({length:6},(_,i)=>`<input inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}">`).join('');
+  const ins=[...box.children];
+  ins.forEach((el,i)=>{
+    el.oninput=()=>{ el.value=el.value.replace(/\D/g,''); if(el.value&&ins[i+1]) ins[i+1].focus(); $('#otpErr').classList.remove('bad'); };
+    el.onkeydown=e=>{ if(e.key==='Backspace'&&!el.value&&ins[i-1]) ins[i-1].focus(); };
+    el.onpaste=e=>{ const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6); if(d){ e.preventDefault(); d.split('').forEach((c,j)=>ins[j]&&(ins[j].value=c)); ins[Math.min(d.length,5)].focus(); } };
+  });
+  flowSide(2); $('#otpOv').classList.add('show'); ins[0].focus(); startTimer();
+}
+function startTimer(){
+  let t=599; clearInterval(timer); $('#resend').disabled=true;
+  const tick=()=>{ $('#tm').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); if(t<=570) $('#resend').disabled=false; if(t--<=0) clearInterval(timer); };
+  tick(); timer=setInterval(tick,1000);
+}
+$('#resend').onclick=startTimer;
+$('#verify').onclick=()=>{
+  const code=[...$('#otp').children].map(i=>i.value).join('');
+  if(code.length<6){ $('#otpErr').classList.add('bad'); return; }
+  clearInterval(timer); flowSide(3); $('#otpOv').classList.remove('show'); $('#okOv').classList.add('show'); $('#done').focus();
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{ clearInterval(timer); b.closest('.ov').classList.remove('show'); flowSide(1); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('#otpOv.show [data-close]').forEach(b=>b.click()); });
+$('#done').onclick=()=>{ state.saved=state.nominees.map(n=>({...n})); state.step='list'; $('#okOv').classList.remove('show'); render(); };
+
+/* Nomination form viewer */
+function openDoc(){
+  const N=state.nominees, row=(n,i)=>{ const m=age(n.dob)<18;
+    return `<tr><td>Nominee ${i+1}</td><td class="fill">${esc(n.name)}</td><td class="fill">${+n.pct}%</td><td class="fill">${esc(n.rel)}</td><td>As per KYC</td><td>As per KYC</td><td>—</td><td class="fill">${m?fmt(n.dob):'—'}</td><td class="fill">${m?esc(n.gname)+' ('+esc(n.grel)+')':'—'}</td></tr>`; };
+  const empty=i=>`<tr><td>Nominee ${i+1}</td>${'<td></td>'.repeat(8)}</tr>`;
+  const sig=`<div class="sig"><span>Signed by: <b class="fill">To be e-signed</b></span><span>Date: <b class="fill">${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</b></span></div>`;
+  const pages=[
+`<h2>NOMINATION FORM</h2><div class="c">(only for individuals)</div>
+<div class="kv"><span>PAN:</span><b class="fill">ABCDE••••F</b><span>UCC:</span><b class="fill">RM1234</b><span>DP ID:</span><b>—</b><span>Client ID:</span><b>—</b></div>
+<p>I / We hereby nominate the following person(s) who shall receive all the assets held in my / our account / folio in the event of my / our demise, as trustee and on behalf of my / our legal heir(s) *</p>
+<h3>Nomination details</h3>
+<div class="tbl-wrap"><table><tr><th></th><th>Name of nominee</th><th>Share (%)**</th><th>Relationship</th><th>Postal address</th><th>Mobile &amp; email</th><th>Identity no.***</th><th>D.O.B.****</th><th>Guardian****</th></tr>
+${[0,1,2].map(i=>N[i]?row(N[i],i):empty(i)).join('')}</table></div>
+<h3>*Joint accounts</h3>
+<div class="tbl-wrap"><table><tr><th>Event</th><th>Transmission of account / folio to</th></tr>
+<tr><td>Demise of one or more joint holder(s)</td><td>Surviving holder(s) through name deletion. The surviving holder(s) shall inherit the assets as owners.</td></tr>
+<tr><td>Demise of all joint holders simultaneously – having nominee</td><td>Nominee</td></tr>
+<tr><td>Demise of all joint holders simultaneously – not having nominee</td><td>Legal heir(s) of the youngest holder</td></tr></table></div>
+<p>** If % is not specified, then the assets shall be distributed equally amongst all the nominees. Any odd lot after division / fraction of %, shall be transferred to the first nominee mentioned in the nomination form.</p>
+<p>*** Provide only number: PAN or Driving Licence or Aadhaar (last 4). Copy of the document is not required. In case of NRI / OCI / PIO, Passport number is acceptable.</p>
+<p>**** Date of birth: only if the nominee is a minor. Guardian: optional, if the nominee is a minor.</p>${sig}`,
+`<ol><li>I / We want the details of my / our nominee to be printed in the statement of holding or statement of account provided by GoldenPi Securities Private Limited.<br>Name of nominee(s): <b class="fill">${N.map(n=>esc(n.name)).join(', ')}</b> &nbsp; Nomination: <b class="fill">☑ Yes</b> ☐ No</li>
+<li>I hereby authorize ____________ (nominee number ___) to operate my account on my behalf, in case of my incapacitation in terms of the applicable SEBI circular. (Optional)</li>
+<li>This nomination shall supersede any prior nomination made by me / us, if any.</li>
+<li>Signature(s) – as per the mode of holding in the account(s) / folio(s)</li></ol>
+<div class="tbl-wrap"><table><tr><th>Name(s) of holder(s)</th><th>Signature / thumb impression</th><th>Signature of two witnesses*</th><th>Name &amp; address of witness*</th></tr>
+<tr><td>Sole / First holder: <b class="fill">Rohit Sharma</b></td><td class="fill">Aadhaar e-sign</td><td></td><td></td></tr><tr><td>Second holder</td><td></td><td></td><td></td></tr><tr><td>Third holder</td><td></td><td></td><td></td></tr></table></div>
+<p>* Required only if the account holder affixes a thumb impression instead of a signature.</p>
+<h3>Rights, entitlement and obligation of the investor and nominee</h3>
+<ol><li>If you are opening a new trading / demat account or MF folio, you have to provide nomination. Otherwise, you have to follow the procedure as per the applicable SEBI circular.</li>
+<li>You can make a nomination or change the nominee any number of times without any restriction.</li>
+<li>You are entitled to receive acknowledgement from GoldenPi Securities Private Limited for each instance of providing or changing a nomination.</li>
+<li>Upon demise of the investor, the nominees shall have the option to either continue as joint holders with other nominees or for each nominee(s) to open a separate single account / folio.</li>
+<li>In case all your nominees do not claim the assets, the residual unclaimed asset shall continue to be held by the relevant Depository / entity as applicable.</li>
+<li>You can designate any one of your nominees to operate your account / folio in case of your physical incapacitation, at any point in time. This mandate can be changed at any time.</li>
+<li>Signatories shall be as per the mode of holding: 'Either or Survivor' – any one holder; 'First Holder' – only the first holder; 'Jointly' – all holders.</li></ol>${sig}`,
+`<h3>Transmission aspects</h3>
+<ol><li>GoldenPi Securities Private Limited shall transmit the folio / account to the nominee(s) upon receipt of a copy of the death certificate and completion / updation of KYC of the nominee(s). No affidavits, indemnities, undertakings, attestations or notarization are required.</li>
+<li>For a joint account / folio, the surviving joint holder(s) may update address, mobile number, email, bank details, annual income and nominee(s), along with transmission or later. KYC documents cannot be sought at the time of transmission unless sought earlier and not provided.</li>
+<li>Nominee(s) shall extend all possible co-operation to transfer the assets to the legal heir(s) of the deceased investor. No dispute shall lie against GoldenPi Securities Private Limited.</li>
+<li>In case of multiple nominees, the assets shall be distributed pro-rata to the surviving nominees, as illustrated below.</li></ol>
+<h3>Illustrative example — pro-rata apportionment on demise of a nominee</h3>
+<div class="tbl-wrap"><table><tr><th>Nominee</th><th>% share (at nomination)</th><th>Nominee</th><th>% initial share</th><th>% of A's share apportioned</th><th>Total % share</th></tr>
+<tr><td>A</td><td>60%</td><td>A</td><td>0</td><td>0</td><td>0</td></tr><tr><td>B</td><td>30%</td><td>B</td><td>30%</td><td>45%</td><td>75%</td></tr>
+<tr><td>C</td><td>10%</td><td>C</td><td>10%</td><td>15%</td><td>25%</td></tr><tr><td>Total</td><td>100%</td><td>-</td><td>40%</td><td>60%</td><td>100%</td></tr></table></div>${sig}`];
+  $('#dvPages').innerHTML=pages.map((h,i)=>`<div class="pg-l">Page ${i+1} of ${pages.length}</div><div class="pg">${h}</div>`).join('');
+  flowSide(2); $('#dv').classList.add('show'); $('#dvPages').scrollTop=0; document.body.style.overflow='hidden'; $('#dvSign').focus();
+}
+function closeDoc(){ $('#dv').classList.remove('show'); document.body.style.overflow=''; }
+$('#dvClose').onclick=()=>{ closeDoc(); flowSide(1); };
+$('#dvPdf').onclick=()=>window.print();
+$('#dv').addEventListener('click',e=>{ if(e.target.id==='dv'){ closeDoc(); flowSide(1); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#dv').classList.contains('show')){ closeDoc(); flowSide(1); } });
+$('#dvSign').onclick=()=>{ closeDoc(); openOtp(); };
+
+render();
+</script>
+</body>
+</html>
